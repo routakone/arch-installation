@@ -16,6 +16,15 @@ Name=$INET_IFACE
 DHCP=yes
 EOF
 
+# NetworkManager can end up installed and enabled next to networkd, for wifi.
+# Keep it off the interface configured above: two DHCP clients on one link
+# conflict.
+mkdir -p /etc/NetworkManager/conf.d
+cat > /etc/NetworkManager/conf.d/10-unmanaged-wired.conf <<EOF
+[keyfile]
+unmanaged-devices=interface-name:$INET_IFACE
+EOF
+
 pacman -S --noconfirm --ask 4 iptables-nft
 sudo -iu devops sh <<EOF
 set -eu
