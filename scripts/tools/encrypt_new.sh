@@ -14,6 +14,8 @@ ask_continue
 
 set -- --sector-size "$SECTOR_SIZE" --use-random --type luks2
 if [ "${BATCH:-}" = 1 ]; then
+  # Keep the password out of the log
+  set +x
   printf '%s' "$CRYPT_PASSWORD" | cryptsetup luksFormat --batch-mode "$@" --key-file=- "$vol"
 else
   cryptsetup luksFormat "$@" "$vol"
