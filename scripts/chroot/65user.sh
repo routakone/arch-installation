@@ -13,6 +13,8 @@ gpasswd -a "$NORMAL_USER" users
 gpasswd -a "$NORMAL_USER" games
 # is shit
 #homectl create "$NORMAL_USER" --real-name "$NORMAL_USER_REAL_NAME" --storage=subvolume --shell /usr/bin/zsh
+# Never leave the temporary rule behind, even when the setup below fails
+trap 'rm -f /etc/sudoers.d/nopasswduser' EXIT
 echo "$NORMAL_USER ALL=(root) NOPASSWD: ALL" > /etc/sudoers.d/nopasswduser
 echo "$NORMAL_USER:$USER_ENCRYPTED_PASSWORD" | chpasswd --encrypted
 
@@ -38,7 +40,7 @@ chown "$NORMAL_USER": "$script"
 sudo -iu "$NORMAL_USER" env "BATCH=${BATCH:-}" sh "$script"
 rm "$script"
 
-rm /etc/sudoers.d/nopasswduser
+rm -f /etc/sudoers.d/nopasswduser
 cat > /etc/sudoers.d/10sudoers <<EOF
 User_Alias SUDOERS = $NORMAL_USER
 SUDOERS ALL=(ALL:ALL) ALL
