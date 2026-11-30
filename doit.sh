@@ -15,6 +15,8 @@ cp -r scripts "$ROOT"/root/installation
 for script in "$ROOT"/root/installation/chroot/*; do
   arch-chroot "$ROOT" "${script#"$ROOT"}"
 done
+# The copy includes the options, which may hold the disk password
+rm -r "$ROOT"/root/installation
 
 umount -vR "$ROOT"
 umount "$BTRFSROOT"
