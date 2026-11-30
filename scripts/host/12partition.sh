@@ -23,10 +23,13 @@ sgdisk -n 2:0:+"$SWAPSIZE" -c 0:"Swap" -t 0:8e00 "$drive"
 end_position=$(sgdisk -E "$drive")
 sgdisk -n 3:0:"$(( end_position - (end_position + 1) % 2048))" -c 0:"Linux filesystem" -t 0:8300 "$drive"
 
-p=
-if [ -e "$drive"p1 ]; then
-  p=p
-fi
+# Wait for the partition device nodes
+udevadm settle
+# Partitions of a drive whose name ends in a digit get a p separator
+case $drive in
+  *[0-9]) p=p ;;
+  *) p= ;;
+esac
 wipefs --all "$drive"${p}1
 wipefs --all "$drive"${p}2
 wipefs --all "$drive"${p}3
