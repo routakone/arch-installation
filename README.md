@@ -33,7 +33,8 @@ See `packer/create_chroot.sh` for an example.
 
 * Calibrate display and use its icc profile.
 
-* Configure `/etc/btrbk/btrbk.conf` and enable `backup-daily@daily.timer` and `backup-hourly@hourly.timer` or similar.
+* Configure `/etc/btrbk/btrbk.conf` and enable `backup-btrbk@daily.timer` and
+  `backup-btrbk@hourly.timer`.
 
 * Update nvme firmware with nvme-cli
 
