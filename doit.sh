@@ -4,6 +4,8 @@ set -eux
 # TODO configure basic iptables rules for the duration of the installation
 
 . scripts/options
+: "${USER_ENCRYPTED_PASSWORD:?set it in scripts/options}"
+: "${ROOT_ENCRYPTED_PASSWORD:?set it in scripts/options}"
 
 for script in scripts/host/*; do
   "$script"

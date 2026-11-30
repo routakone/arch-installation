@@ -4,6 +4,8 @@ set -eux
 curdir=$(cd "$(dirname "$0")" && pwd)
 . "$curdir"/../options
 . "$curdir"/../current
+: "${USER_ENCRYPTED_PASSWORD:?set it in scripts/options}"
+: "${ROOT_ENCRYPTED_PASSWORD:?set it in scripts/options}"
 
 echo "root:$ROOT_ENCRYPTED_PASSWORD" | chpasswd --encrypted
 

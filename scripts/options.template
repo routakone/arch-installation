@@ -14,8 +14,9 @@ ROOTMAPPER=/dev/mapper/crypt_root
 NORMAL_USER=bob
 NORMAL_USER_REAL_NAME=Bob
 ADMIN_USER=alice
-USER_ENCRYPTED_PASSWORD='$6$BnwsUHklkRInFzAz$cCXcbUQOyboVa028gu2QUqJWXDAMVcfojdIxaGB0HIgOkfiSLi1ojc/1a3NE22IXsK2.9IxR7nkX3m4wf3GMA0'
-ROOT_ENCRYPTED_PASSWORD='$6$TwDi0VsNpggMRjBO$rCaB0eMif8k5LrBhMEpICowUr.ROdod0E.ev7hg4iyEGnnYesRYnzecDWqfriuqpl21/5ngsx0y7/I43wdm7x/'
+# Required. Create with `mkpasswd -m sha-512` and keep the single quotes.
+USER_ENCRYPTED_PASSWORD=''
+ROOT_ENCRYPTED_PASSWORD=''
 
 BTRFSROOT=/mnt/btrfs
 ROOT=/mnt/root

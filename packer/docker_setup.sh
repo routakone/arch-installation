@@ -9,6 +9,8 @@ pacman -Sy
 pacman -S --noconfirm base-devel
 
 . scripts/options
+: "${USER_ENCRYPTED_PASSWORD:?set it in scripts/options}"
+: "${ROOT_ENCRYPTED_PASSWORD:?set it in scripts/options}"
 
 for script in scripts/chroot/*; do
   "$script"
