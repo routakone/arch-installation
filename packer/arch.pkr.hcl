@@ -4,10 +4,6 @@
 packer {
   required_version = ">= 1.9.4"
   required_plugins {
-    ansible = {
-      source  = "github.com/hashicorp/ansible"
-      version = ">= 1.1"
-    }
     qemu = {
       version = ">= 1"
       source  = "github.com/hashicorp/qemu"
@@ -58,7 +54,7 @@ source "qemu" "arch" {
   ssh_username             = "root"
   ssh_private_key_file     = local.ssh_private_key_path
   ssh_timeout              = "5m"
-  ssh_file_transfer_method = "sftp" # for ansible
+  ssh_file_transfer_method = "sftp"
   ssh_read_write_timeout   = "120s"
 
   cpus        = 2
