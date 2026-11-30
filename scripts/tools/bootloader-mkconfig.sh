@@ -17,11 +17,15 @@ initrd  /amd-ucode.img
 initrd  /initramfs-linux${KERNEL_SUFFIX:-}.img
 options $root_options $kernel_hardenings
 EOF
-cat <<EOF > "$FOLDER/loader/entries/arch${KERNEL_SUFFIX:-}-fallback.conf"
+# mkinitcpio does not build the fallback image unless its preset is enabled
+fallback_image=initramfs-linux${KERNEL_SUFFIX:-}-fallback.img
+if [ -e "$FOLDER/$fallback_image" ]; then
+  cat <<EOF > "$FOLDER/loader/entries/arch${KERNEL_SUFFIX:-}-fallback.conf"
 title   Arch Linux${KERNEL_SUFFIX:-} (Fallback)
 linux   /vmlinuz-linux${KERNEL_SUFFIX:-}
 initrd  /intel-ucode.img
 initrd  /amd-ucode.img
-initrd  /initramfs-linux${KERNEL_SUFFIX:-}-fallback.img
+initrd  /$fallback_image
 options $root_options $kernel_hardenings
 EOF
+fi
