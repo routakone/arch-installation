@@ -21,8 +21,6 @@ pacman -S --noconfirm mkinitcpio
 # Cannot access console on emergency with systemd
 echo 'HOOKS=(base udev autodetect modconf kms keyboard keymap consolefont block encrypt filesystems fsck)' > /etc/mkinitcpio.conf.d/encrypted.conf
 echo 'BINARIES=(btrfs)' >> /etc/mkinitcpio.conf.d/encrypted.conf
-# Use the drop in configs
-sed 's/^ALL_config/#ALL_config/g' /etc/mkinitcpio.d/linux.preset
 
 pacman -S --noconfirm edk2-shell mokutil efibootmgr linux linux-firmware amd-ucode intel-ucode
 
