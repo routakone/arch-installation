@@ -10,7 +10,7 @@ systemctl enable systemd-timesyncd.service
 
 cat > /etc/systemd/network/20-wired.network <<EOF
 [Match]
-Name=enp*
+Name=$INET_IFACE
 
 [Network]
 DHCP=yes
