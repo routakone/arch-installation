@@ -4,6 +4,8 @@ set -eux
 curdir=$(cd "$(dirname "$0")" && pwd)
 . "$curdir"/../options
 partition=$PARTITION
+# Batch mode needs the password in the child even when it is set in the options
+[ -z "${CRYPT_PASSWORD+x}" ] || export CRYPT_PASSWORD
 
 fdisk -l "$partition"
 BATCH=${BATCH:-} SECTOR_SIZE=$SECTOR_SIZE sh "$curdir"/../tools/encrypt_new.sh "$partition"
