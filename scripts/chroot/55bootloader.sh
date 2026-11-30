@@ -7,8 +7,6 @@ curdir=$(cd "$(dirname "$0")" && pwd)
 
 [ -z "${NO_SETUP_HARDWARE:-}" ] || exit 0
 
-# TODO umask 077 to boot mount options
-
 pacman -S --noconfirm sbctl
 sbctl create-keys
 sbctl sign -s /usr/lib/systemd/boot/efi/systemd-bootx64.efi

@@ -13,4 +13,5 @@ mount -vo rbind "$BTRFSROOT"/var_log "$ROOT"/var/log
 #mount -vo subvol=$PACMANSUBVOL "$PACMANBTRFSDEV" "$ROOT"/var/cache/pacman
 
 mkdir "$ROOT"/boot
-mount "$EFI_PARTITION" "$ROOT"/boot
+# genfstab carries the umask over to the fstab
+mount -o umask=0077 "$EFI_PARTITION" "$ROOT"/boot

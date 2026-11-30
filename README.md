@@ -17,8 +17,6 @@ See `packer/create_chroot.sh` for an example.
 
 # Post setup
 
-* Set fstab to 700 /boot
-
 * Enroll secureboot keys with `sbctl enroll-keys --yolo` or add Microsoft keys
   also. Yolo might break gpu initialization.
 
