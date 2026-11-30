@@ -10,7 +10,7 @@ console-mode max
 editor   yes
 EOF
 cat <<EOF > "$FOLDER/loader/entries/arch${KERNEL_SUFFIX:-}.conf"
-title   Arch Linux${KERNEL_SUFFIX}
+title   Arch Linux${KERNEL_SUFFIX:-}
 linux   /vmlinuz-linux${KERNEL_SUFFIX:-}
 initrd  /intel-ucode.img
 initrd  /amd-ucode.img
@@ -18,7 +18,7 @@ initrd  /initramfs-linux${KERNEL_SUFFIX:-}.img
 options $root_options $kernel_hardenings
 EOF
 cat <<EOF > "$FOLDER/loader/entries/arch${KERNEL_SUFFIX:-}-fallback.conf"
-title   Arch Linux${KERNEL_SUFFIX} (Fallback)
+title   Arch Linux${KERNEL_SUFFIX:-} (Fallback)
 linux   /vmlinuz-linux${KERNEL_SUFFIX:-}
 initrd  /intel-ucode.img
 initrd  /amd-ucode.img
