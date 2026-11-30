@@ -34,7 +34,7 @@ useradd --create-home --system --user-group --comment devops --shell /bin/sh dev
 passwd -l devops
 echo 'devops ALL=(root) NOPASSWD: ALL' > /etc/sudoers.d/devops
 
-fpr=0x8DFE60B7327D52D6
+fpr=D47AF080A89B17BA083053B68DFE60B7327D52D6
 mkdir -m 755 /opt/installation
 install -m 644 "$curdir"/../gpgpubkey /opt/installation/gpgpubkey
 

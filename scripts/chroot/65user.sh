@@ -20,7 +20,7 @@ trap 'rm -f /etc/sudoers.d/nopasswduser' EXIT
 echo "$NORMAL_USER ALL=(root) NOPASSWD: ALL" > /etc/sudoers.d/nopasswduser
 echo "$NORMAL_USER:$USER_ENCRYPTED_PASSWORD" | chpasswd --encrypted
 
-fpr=0x8DFE60B7327D52D6
+fpr=D47AF080A89B17BA083053B68DFE60B7327D52D6
 
 script=$(mktemp)
 cat > "$script" <<EOF
