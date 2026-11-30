@@ -1,7 +1,8 @@
 #!/bin/sh
 # Keep the secrets below out of the xtrace log of the sourcing script
 case $- in *x*) set +x; _options_xtrace=1 ;; esac
-BATCH=
+# Set to 1 to skip the confirmation prompts. A value from the environment wins.
+: "${BATCH:=}"
 
 SWAPSIZE=32G
 SECTOR_SIZE=512
