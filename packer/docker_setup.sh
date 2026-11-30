@@ -5,8 +5,7 @@ cd /root
 export NO_SETUP_HARDWARE=1
 export BATCH=1
 echo "UUID=hello" > scripts/current
-pacman -Sy
-pacman -S --noconfirm base-devel
+pacman -Syu --noconfirm base-devel
 
 . scripts/options
 : "${USER_ENCRYPTED_PASSWORD:?set it in scripts/options}"
