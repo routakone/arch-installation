@@ -85,4 +85,4 @@ cd btrfs-setup
 git verify-commit -v HEAD
 makepkg --syncdeps --noconfirm --install
 EOF
-systemctl enable btrfs-balance@-.service btrfs-scrub-resume@-.service btrfs-scrub@-.timer
+systemctl enable btrfs-balance@-.timer btrfs-scrub-resume@-.service btrfs-scrub@-.timer
