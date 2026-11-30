@@ -29,8 +29,6 @@ cd dotfiles
 git verify-commit -v HEAD
 cd pacman/myhome
 yay --build -i --answerclean=None --answerdiff=None --noconfirm .
-cd ../myhomex
-yay --build -i --answerclean=None --answerdiff=None --noconfirm .
 cd ../..
 cp options.template options
 ./install.sh
