@@ -11,6 +11,6 @@ partition=${1:-$PARTITION}
 if [ "${BATCH:-}" = 1 ]; then
   printf '%s' "$CRYPT_PASSWORD" | cryptsetup luksOpen --key-file=- "$partition" "${ROOTMAPPER##*/}"
 else
-  cryptsetup luksOpen --key-file=- "$partition" "${ROOTMAPPER##*/}"
+  cryptsetup luksOpen "$partition" "${ROOTMAPPER##*/}"
 fi
 echo "$partition open in $ROOTMAPPER"
