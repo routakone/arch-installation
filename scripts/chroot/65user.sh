@@ -53,5 +53,3 @@ passwd -l "$ADMIN_USER"
 # Receive sensitive mail to a protected account
 sed -ri "s/^#?root:.*/root: $ADMIN_USER/g" /etc/postfix/aliases
 postalias /etc/postfix/aliases
-
-sed -ri 's|#(.*/usr/bin/pinentry-gnome)|\1|' /etc/pinentry/preexec
