@@ -34,7 +34,7 @@ locals {
   vm_name             = "${local.vm_guest_os_family}-${local.vm_guest_os_name}-${local.vm_guest_os_version}-${var.build_version}"
   vm_guest_os_family  = "linux"
   vm_guest_os_name    = "arch"
-  vm_guest_os_version = "2024.01.01"
+  vm_guest_os_version = "2026.11.01"
 }
 
 source "docker" "arch" {
@@ -45,8 +45,12 @@ source "docker" "arch" {
 }
 
 source "qemu" "arch" {
-  iso_url          = "https://mirror.5i.fi/archlinux/iso/${local.vm_guest_os_version}/archlinux-${local.vm_guest_os_version}-x86_64.iso"
-  iso_checksum     = "sha256:12addd7d4154df1caf5f258b80ad72e7a724d33e75e6c2e6adc1475298d47155"
+  # Mirrors only keep the latest releases, the archive keeps them all
+  iso_urls = [
+    "https://mirror.5i.fi/archlinux/iso/${local.vm_guest_os_version}/archlinux-${local.vm_guest_os_version}-x86_64.iso",
+    "https://archive.archlinux.org/iso/${local.vm_guest_os_version}/archlinux-${local.vm_guest_os_version}-x86_64.iso",
+  ]
+  iso_checksum     = "sha256:01bcdcf01af2f7d58f2794899c834770d25c9bfc945bd092b32bb66672a4a216"
   output_directory = "output-arch-qemu-${var.build_version}"
   shutdown_command = "sudo -S -E shutdown -P now"
 
