@@ -31,7 +31,6 @@ set -eu
 git clone https://github.com/user827/network-hardening.git
 cd network-hardening
 git verify-commit -v HEAD
-cp aur/PKGBUILD PKGBUILD
 yay --build -i --answerclean=None --answerdiff=None --noconfirm .
 EOF
 
