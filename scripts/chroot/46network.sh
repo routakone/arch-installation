@@ -8,22 +8,17 @@ curdir=$(cd "$(dirname "$0")" && pwd)
 #systemctl enable sshd.service
 systemctl enable systemd-timesyncd.service
 
-cat > /etc/systemd/network/20-wired.network <<EOF
-[Match]
-Name=$INET_IFACE
+pacman -S --noconfirm networkmanager
 
-[Network]
-DHCP=yes
-EOF
-
-# NetworkManager can end up installed and enabled next to networkd, for wifi.
-# Keep it off the interface configured above: two DHCP clients on one link
-# conflict.
-mkdir -p /etc/NetworkManager/conf.d
-cat > /etc/NetworkManager/conf.d/10-unmanaged-wired.conf <<EOF
-[keyfile]
-unmanaged-devices=interface-name:$INET_IFACE
-EOF
+# A system profile, so the network comes up at boot before anyone logs in.
+# INET_IFACE may be a glob, which only match.interface-name accepts. The
+# profile is ignored unless only root can read it.
+(
+  umask 077
+  nmcli --offline connection add type ethernet con-name wired \
+    match.interface-name "$INET_IFACE" \
+    > /etc/NetworkManager/system-connections/wired.nmconnection
+)
 
 pacman -S --noconfirm --ask 4 iptables-nft
 sudo -iu devops sh <<EOF
@@ -38,7 +33,7 @@ EOF
 #mkdir /usr/lib/systemd/system/systemd-networkd.service.requires
 #ln -s /usr/lib/systemd/system/nftables.service /usr/lib/systemd/system/systemd-networkd.service.requires/
 
-systemctl enable systemd-networkd.service
+systemctl enable NetworkManager.service
 systemctl enable systemd-resolved.service
 
 # enable the default firewall rules
