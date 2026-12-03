@@ -21,7 +21,7 @@ See `packer/create_chroot.sh` for an example.
   also. Yolo might break gpu initialization.
 
 * Start other services provided by
-  [arch-setup](https://github.com/user827/arch-setup).
+  [arch-setup](https://github.com/routakone/arch-setup).
 
 * Configure sensors with `sensors-detect`.
 

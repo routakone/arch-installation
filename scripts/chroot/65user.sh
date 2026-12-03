@@ -28,7 +28,7 @@ set -eux
 gpg --batch --no-tty --import < /opt/installation/gpgpubkey
 printf '5\ny\n' | gpg --command-fd 0 --batch --no-tty --edit-key $fpr trust
 
-git clone https://github.com/user827/dotfiles.git
+git clone https://github.com/routakone/dotfiles.git
 cd dotfiles
 git verify-commit -v HEAD
 cd pacman/myhome

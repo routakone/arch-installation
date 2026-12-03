@@ -51,7 +51,7 @@ set -eu
 gpg --batch --no-tty --import < /opt/installation/gpgpubkey
 printf '5\ny\n' | gpg --command-fd 0 --batch --no-tty --edit-key $fpr trust
 
-git clone https://github.com/user827/shlib.git
+git clone https://github.com/routakone/shlib.git
 cd shlib
 git verify-commit -v HEAD
 yay --build -i --answerclean=None --answerdiff=None --noconfirm .
@@ -59,7 +59,7 @@ EOF
 
 sudo -iu devops sh <<EOF
 set -eu
-git clone https://github.com/user827/arch-setup.git
+git clone https://github.com/routakone/arch-setup.git
 cd arch-setup
 git verify-commit -v HEAD
 yay --build -i --answerclean=None --answerdiff=None --noconfirm .
@@ -78,7 +78,7 @@ echo 'deny = 30' > /etc/security/faillock.conf
 
 sudo -iu devops sh <<EOF
 set -eu
-git clone https://github.com/user827/btrfs-setup.git
+git clone https://github.com/routakone/btrfs-setup.git
 cd btrfs-setup
 git verify-commit -v HEAD
 makepkg --syncdeps --noconfirm --install

@@ -23,7 +23,7 @@ pacman -S --noconfirm networkmanager
 pacman -S --noconfirm --ask 4 iptables-nft
 sudo -iu devops sh <<EOF
 set -eu
-git clone https://github.com/user827/network-hardening.git
+git clone https://github.com/routakone/network-hardening.git
 cd network-hardening
 git verify-commit -v HEAD
 yay --build -i --answerclean=None --answerdiff=None --noconfirm .
