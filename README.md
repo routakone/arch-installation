@@ -27,8 +27,6 @@ See `packer/create_chroot.sh` for an example.
 
 * Install linux-my-hardened.
 
-* Configure admin user mail forwarding.
-
 * Gnome settings, keyboard...
 
 * Calibrate display and use its icc profile.
