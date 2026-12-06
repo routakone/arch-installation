@@ -35,8 +35,10 @@ cd pacman/myhome
 yay --build -i --answerclean=None --answerdiff=None --noconfirm .
 cd ../..
 cp options.template options
-./install.sh
-./init.sh
+# Clones vimfiles into the checkout and sets up both. A failure here, like a
+# plugin that does not build, can be fixed on the installed system by running
+# updatedots again, and is no reason to leave the rest of the installation undone.
+dot_files/bin/updatedots || echo "WARNING: updatedots failed, run it again after the installation" >&2
 EOF
 chown "$NORMAL_USER": "$script"
 sudo -iu "$NORMAL_USER" env "BATCH=${BATCH:-}" sh "$script"
