@@ -67,6 +67,8 @@ EOF
 systemctl enable sensord-rrd.service mylighttpd.service
 systemctl enable myreflector.timer aur.timer paccache.timer
 systemctl enable sec-journal.service sec-journal-warn.service sec-audit.service
+# the notifications of what sec finds, for every user
+systemctl --global enable syswatch.service
 systemctl enable smartd.service auditd.service
 systemctl enable ras-mc-ctl.service rasdaemon.service
 
