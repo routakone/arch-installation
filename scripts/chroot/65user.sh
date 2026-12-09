@@ -4,10 +4,13 @@ set -eux
 curdir=$(cd "$(dirname "$0")" && pwd)
 . "$curdir"/../options
 . "$curdir"/../current
+# Without xtrace wherever a password hash is expanded: they are not for the
+# log of the installation
+set +x
 : "${USER_ENCRYPTED_PASSWORD:?set it in scripts/options}"
 : "${ROOT_ENCRYPTED_PASSWORD:?set it in scripts/options}"
-
 echo "root:$ROOT_ENCRYPTED_PASSWORD" | chpasswd --encrypted
+set -x
 
 pacman -S --noconfirm zsh
 useradd --create-home --user-group --comment "$NORMAL_USER_REAL_NAME" --shell /usr/bin/zsh "$NORMAL_USER"
@@ -18,7 +21,9 @@ gpasswd -a "$NORMAL_USER" games
 # Never leave the temporary rule behind, even when the setup below fails
 trap 'rm -f /etc/sudoers.d/nopasswduser' EXIT
 echo "$NORMAL_USER ALL=(root) NOPASSWD: ALL" > /etc/sudoers.d/nopasswduser
+set +x
 echo "$NORMAL_USER:$USER_ENCRYPTED_PASSWORD" | chpasswd --encrypted
+set -x
 
 fpr=D47AF080A89B17BA083053B68DFE60B7327D52D6
 

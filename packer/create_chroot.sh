@@ -4,8 +4,11 @@ set -eux
 # TODO configure basic iptables rules for the duration of the installation
 
 . scripts/options
+# Without xtrace: the password hashes are not for the log
+set +x
 : "${USER_ENCRYPTED_PASSWORD:?set it in scripts/options}"
 : "${ROOT_ENCRYPTED_PASSWORD:?set it in scripts/options}"
+set -x
 export BATCH=1
 
 # https://bbs.archlinux.org/viewtopic.php?id=283207

@@ -8,8 +8,11 @@ echo "UUID=hello" > scripts/current
 pacman -Syu --noconfirm base-devel
 
 . scripts/options
+# Without xtrace: the password hashes are not for the log
+set +x
 : "${USER_ENCRYPTED_PASSWORD:?set it in scripts/options}"
 : "${ROOT_ENCRYPTED_PASSWORD:?set it in scripts/options}"
+set -x
 
 for script in scripts/chroot/*; do
   "$script"
