@@ -18,17 +18,26 @@ gpasswd -a "$NORMAL_USER" users
 gpasswd -a "$NORMAL_USER" games
 # is shit
 #homectl create "$NORMAL_USER" --real-name "$NORMAL_USER_REAL_NAME" --storage=subvolume --shell /usr/bin/zsh
-# Never leave the temporary rule behind, even when the setup below fails
-trap 'rm -f /etc/sudoers.d/nopasswduser' EXIT
-echo "$NORMAL_USER ALL=(root) NOPASSWD: ALL" > /etc/sudoers.d/nopasswduser
 set +x
 echo "$NORMAL_USER:$USER_ENCRYPTED_PASSWORD" | chpasswd --encrypted
 set -x
 
 fpr=D47AF080A89B17BA083053B68DFE60B7327D52D6
 
-script=$(mktemp)
-cat > "$script" <<EOF
+# Runs the script given in the standard input as the user
+as_user() {
+  script=$(mktemp)
+  cat > "$script"
+  chown "$NORMAL_USER": "$script"
+  sudo -iu "$NORMAL_USER" env "BATCH=${BATCH:-}" sh "$script"
+  rm "$script"
+}
+
+# yay installs the package it builds, which takes root. Never leave the
+# temporary rule behind, even when the build fails
+trap 'rm -f /etc/sudoers.d/nopasswduser' EXIT
+echo "$NORMAL_USER ALL=(root) NOPASSWD: ALL" > /etc/sudoers.d/nopasswduser
+as_user <<EOF
 set -eux
 gpg --batch --no-tty --import < /opt/installation/gpgpubkey
 printf '5\ny\n' | gpg --command-fd 0 --batch --no-tty --edit-key $fpr trust
@@ -38,18 +47,21 @@ cd dotfiles
 git verify-commit -v HEAD
 cd pacman/myhome
 yay --build -i --answerclean=None --answerdiff=None --noconfirm .
-cd ../..
+EOF
+# Gone before updatedots, which needs no root and builds and runs code from
+# many more sources: the plugins of the editor and what their builds download
+rm -f /etc/sudoers.d/nopasswduser
+
+as_user <<EOF
+set -eux
+cd dotfiles
 cp options.template options
 # Clones vimfiles into the checkout and sets up both. A failure here, like a
 # plugin that does not build, can be fixed on the installed system by running
 # updatedots again, and is no reason to leave the rest of the installation undone.
 dot_files/bin/updatedots || echo "WARNING: updatedots failed, run it again after the installation" >&2
 EOF
-chown "$NORMAL_USER": "$script"
-sudo -iu "$NORMAL_USER" env "BATCH=${BATCH:-}" sh "$script"
-rm "$script"
 
-rm -f /etc/sudoers.d/nopasswduser
 cat > /etc/sudoers.d/10sudoers <<EOF
 User_Alias SUDOERS = $NORMAL_USER
 SUDOERS ALL=(ALL:ALL) ALL
