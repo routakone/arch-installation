@@ -28,7 +28,10 @@ editor   yes
 EOF
 
 # Goes into the image. With Secure Boot on, the image ignores a command line
-# given by the boot loader.
+# given by the boot loader, and the editor of the boot menu refuses the entry.
+# With it off both work, so no second image is needed for another command
+# line. One without a command line would have to stay unsigned: signed, it
+# would boot with any root= or rdinit=.
 mkdir -p /etc/kernel
 echo "$root_options $kernel_hardenings" > "$cmdline"
 

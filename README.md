@@ -75,6 +75,17 @@ See `packer/create_chroot.sh` for an example.
 
 * Use `bootctl` to verify secureboot status
 
+# Kernel command line
+
+The command line is in the signed unified kernel image. With Secure Boot on
+it cannot be changed in the boot menu. To boot once with another one, turn
+Secure Boot off in the firmware setup: the editor of the boot menu then
+works, and the image takes the command line it gives. Turn Secure Boot back
+on afterwards.
+
+For a lasting change edit `/etc/kernel/cmdline-linux` and build the image
+again with `mkinitcpio -p linux`.
+
 # TODO
 
 * gpg pubring.db.lock is held
