@@ -5,7 +5,7 @@ Scripts for installing arch linux.
 * Configure `scripts/options`.
 * Check nvme preferred sector size with `nvme` util.
 * A password used to access the machine during installation can be created with
-  `mkpasswd -m sha-512` command of the `whois` package.
+  `mkpasswd -m yescrypt` command of the `whois` package.
 
 # Install
 
