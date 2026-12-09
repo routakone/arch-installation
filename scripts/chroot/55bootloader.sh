@@ -25,7 +25,7 @@ echo 'BINARIES=(btrfs)' >> /etc/mkinitcpio.conf.d/encrypted.conf
 # from the preset this writes. /boot/vmlinuz-linux is not signed, see there.
 UUID=$UUID "$curdir"/../tools/bootloader-mkconfig.sh
 
-pacman -S --noconfirm edk2-shell mokutil efibootmgr linux linux-firmware amd-ucode intel-ucode
+pacman -S --noconfirm mokutil efibootmgr linux linux-firmware amd-ucode intel-ucode
 
 # TODO update systemd-boot hook
 
@@ -35,8 +35,9 @@ for image in /boot/EFI/Linux/arch-linux.efi /boot/EFI/Linux/arch-linux-fallback.
   SYSTEMD_ESP_PATH=/boot sbctl verify "$image" | grep 'is signed$'
 done
 
-cp /usr/share/edk2-shell/x64/Shell.efi /boot/Shellx64.efi
-sbctl sign -s /boot/Shellx64.efi
+# No EFI shell on the ESP: systemd-boot would offer it in the menu, and signed
+# it would start under Secure Boot with the memory, the EFI variables and the
+# ESP for anyone at the keyboard to change.
 
 echo After the reboot, with the firmware in setup mode:
 echo sbctl enroll-keys
