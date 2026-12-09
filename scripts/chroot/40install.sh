@@ -72,6 +72,8 @@ systemctl enable sec-journal.service sec-journal-warn.service sec-audit.service
 systemctl --global enable syswatch.service
 systemctl enable smartd.service auditd.service
 systemctl enable ras-mc-ctl.service rasdaemon.service
+# The users see only their own processes, the proc group all of them
+systemctl enable proc-hidepid.service
 
 ln -s /usr/bin/nvim /usr/local/bin/vim
 systemctl enable apparmor.service

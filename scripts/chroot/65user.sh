@@ -16,6 +16,9 @@ pacman -S --noconfirm zsh
 useradd --create-home --user-group --comment "$NORMAL_USER_REAL_NAME" --shell /usr/bin/zsh "$NORMAL_USER"
 gpasswd -a "$NORMAL_USER" users
 gpasswd -a "$NORMAL_USER" games
+# Sees the processes of every user, which proc-hidepid.service hides from the
+# rest. With sudo the user gets to see them anyway.
+gpasswd -a "$NORMAL_USER" proc
 # is shit
 #homectl create "$NORMAL_USER" --real-name "$NORMAL_USER_REAL_NAME" --storage=subvolume --shell /usr/bin/zsh
 set +x
