@@ -25,7 +25,14 @@ See `packer/create_chroot.sh` for an example.
 
 * Configure sensors with `sensors-detect`.
 
-* Install linux-my-hardened.
+* Install linux-my-hardened. Run `scripts/tools/bootloader-mkconfig.sh` for it
+  first, with the UUID of the LUKS partition:
+  ```
+  UUID=... KERNEL_SUFFIX=-my-hardened scripts/tools/bootloader-mkconfig.sh
+  ```
+  It makes the kernel the default and has it built into a signed unified
+  kernel image. A kernel installed without that stays unsigned and does not
+  boot under Secure Boot.
 
 * Gnome settings, keyboard...
 

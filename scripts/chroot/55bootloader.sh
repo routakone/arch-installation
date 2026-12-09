@@ -17,18 +17,21 @@ systemctl enable systemd-boot-update.service
 pacman -S --noconfirm mkinitcpio
 #echo 'HOOKS=(base systemd autodetect modconf kms keyboard block sd-encrypt filesystems fsck)' > /etc/mkinitcpio.conf.d/encrypted.conf
 # Cannot access console on emergency with systemd
-echo 'HOOKS=(base udev autodetect modconf kms keyboard keymap consolefont block encrypt filesystems fsck)' > /etc/mkinitcpio.conf.d/encrypted.conf
+# microcode: the unified kernel image has no initrd lines to load it with
+echo 'HOOKS=(base udev autodetect microcode modconf kms keyboard keymap consolefont block encrypt filesystems fsck)' > /etc/mkinitcpio.conf.d/encrypted.conf
 echo 'BINARIES=(btrfs)' >> /etc/mkinitcpio.conf.d/encrypted.conf
+
+# Before the kernel: installing it builds and signs the unified kernel image
+# from the preset this writes. /boot/vmlinuz-linux is not signed, see there.
+UUID=$UUID "$curdir"/../tools/bootloader-mkconfig.sh
 
 pacman -S --noconfirm edk2-shell mokutil efibootmgr linux linux-firmware amd-ucode intel-ucode
 
-UUID=$UUID "$curdir"/../tools/bootloader-mkconfig.sh
-# Unified kernel image includes all those
-
 # TODO update systemd-boot hook
 
-# Required even if the grub uses pubkey when shim-lock is disabled...
-sbctl sign -s /boot/vmlinuz-linux
+# The installation is not to end with a system that does not boot. sbctl
+# verify succeeds for an unsigned file too, so go by what it prints.
+SYSTEMD_ESP_PATH=/boot sbctl verify /boot/EFI/Linux/arch-linux.efi | grep 'is signed$'
 
 cp /usr/share/edk2-shell/x64/Shell.efi /boot/Shellx64.efi
 sbctl sign -s /boot/Shellx64.efi
