@@ -20,6 +20,15 @@ export LANG=en_US.UTF-8
 # See man 1 hostname for recommended approach for configuring domain name.
 echo "127.0.1.1   $HOSTNAME.$DOMAIN   $HOSTNAME" >> /etc/hosts
 
-# Setup swap
-echo "swap	PARTLABEL=Swap	/dev/urandom	swap,cipher=aes-xts-plain64:sha256,size=256" >> /etc/crypttab
-echo "/dev/mapper/swap	swap	swap	defaults	0	0" >> /etc/fstab
+# Setup swap. It gets a new key at every boot, which formats the partition
+# named here. Name it by its own identifier: the label Swap would match a
+# partition of that name on any other disk too, and format that one.
+if [ -z "${NO_SETUP_HARDWARE:-}" ]; then
+  # The second partition, see 12partition.sh. partx reads the table from the
+  # disk itself, so it works in the chroot, where lsblk does not.
+  swap_partuuid=$(partx -g -o UUID --nr 2 "$DISK")
+  [ -n "$swap_partuuid" ]
+  [ "$(partx -g -o NAME --nr 2 "$DISK")" = Swap ]
+  echo "swap	PARTUUID=$swap_partuuid	/dev/urandom	swap,cipher=aes-xts-plain64:sha256,size=256" >> /etc/crypttab
+  echo "/dev/mapper/swap	swap	swap	defaults	0	0" >> /etc/fstab
+fi
