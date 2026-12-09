@@ -24,15 +24,20 @@ echo 'BINARIES=(btrfs)' >> /etc/mkinitcpio.conf.d/encrypted.conf
 # Before the kernel: installing it builds and signs the unified kernel images
 # from the preset this writes. /boot/vmlinuz-linux is not signed, see there.
 UUID=$UUID "$curdir"/../tools/bootloader-mkconfig.sh
+# A second kernel in the boot menu, for when an update of the first one does
+# not boot. It is another package with its own modules, updated at its own
+# pace. The previous version of linux would not do: its modules are gone from
+# the disk once the package is updated.
+UUID=$UUID KERNEL_SUFFIX=-lts SPARE=1 "$curdir"/../tools/bootloader-mkconfig.sh
 
-pacman -S --noconfirm mokutil efibootmgr linux linux-firmware amd-ucode intel-ucode
+pacman -S --noconfirm mokutil efibootmgr linux linux-lts linux-firmware amd-ucode intel-ucode
 
 # TODO update systemd-boot hook
 
 # The installation is not to end with a system that does not boot. sbctl
 # verify succeeds for an unsigned file too, so go by what it prints.
-for image in /boot/EFI/Linux/arch-linux.efi /boot/EFI/Linux/arch-linux-fallback.efi; do
-  SYSTEMD_ESP_PATH=/boot sbctl verify "$image" | grep 'is signed$'
+for image in arch-linux.efi arch-linux-fallback.efi arch-linux-lts.efi; do
+  SYSTEMD_ESP_PATH=/boot sbctl verify "/boot/EFI/Linux/$image" | grep 'is signed$'
 done
 
 # No EFI shell on the ESP: systemd-boot would offer it in the menu, and signed

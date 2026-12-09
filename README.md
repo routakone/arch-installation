@@ -75,17 +75,34 @@ See `packer/create_chroot.sh` for an example.
 
 * Use `bootctl` to verify secureboot status
 
+# Kernels
+
+The boot menu has three signed unified kernel images:
+
+* `linux`, the default.
+* `linux` with every module in its initramfs, marked fallback. Pick it after
+  a change of hardware, or when the default image lacks something.
+* `linux-lts`, a spare. Pick it when an update of `linux` does not boot.
+
+To add another spare kernel, here linux-zen:
+```
+UUID=... KERNEL_SUFFIX=-zen SPARE=1 scripts/tools/bootloader-mkconfig.sh
+pacman -S linux-zen
+```
+Without `SPARE=1` the kernel becomes the default and gets a fallback image
+too. The two images of a kernel take about 320 MB of the ESP, a spare one
+about 70 MB.
+
 # Kernel command line
 
-The command line is in the signed unified kernel images, the default one and
-the fallback one, which has every module in its initramfs. With Secure Boot on
-it cannot be changed in the boot menu. To boot once with another one, turn
-Secure Boot off in the firmware setup: the editor of the boot menu then
-works, and the image takes the command line it gives. Turn Secure Boot back
-on afterwards.
+The command line is in the images. With Secure Boot on it cannot be changed
+in the boot menu. To boot once with another one, turn Secure Boot off in the
+firmware setup: the editor of the boot menu then works, and the image takes
+the command line it gives. Turn Secure Boot back on afterwards.
 
-For a lasting change edit `/etc/kernel/cmdline-linux` and build the images
-again with `mkinitcpio -p linux`.
+For a lasting change edit the file of the kernel package, like
+`/etc/kernel/cmdline-linux`, and build its images again with
+`mkinitcpio -p linux`.
 
 # TODO
 

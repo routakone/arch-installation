@@ -12,6 +12,11 @@ set -eu
 # pick in the boot menu after a change of hardware, or when a new default image
 # lacks something. It does not help when the kernel itself is the problem.
 #
+# For that there is SPARE=1, for a second kernel package to pick in the boot
+# menu when the default one does not boot. The default of the menu is left as
+# it is, and the kernel gets no fallback image: the two images of a kernel
+# take about 320 MB, and the ESP does not hold them for every kernel.
+#
 # Run this before installing the kernel package: installing it builds the
 # image. For a kernel that is already installed build it afterwards with
 # mkinitcpio -p linux$KERNEL_SUFFIX.
@@ -25,12 +30,14 @@ kernel_hardenings="oops=panic lockdown=integrity edac_core.edac_mc_panic_on_ue=1
 root_options="root=/dev/mapper/root cryptdevice=UUID=$UUID:root:allow-discards rw rootflags=subvol=root ${BOOTLOADER_OPTS:-}"
 
 # systemd-boot finds the images of EFI/Linux by itself, they need no entry
-cat <<EOF > "$FOLDER/loader/loader.conf"
+if [ -z "${SPARE:-}" ]; then
+  cat <<EOF > "$FOLDER/loader/loader.conf"
 default  arch-$pkgbase.efi
 timeout  4
 console-mode max
 editor   yes
 EOF
+fi
 
 # Goes into the image. With Secure Boot on, the image ignores a command line
 # given by the boot loader, and the editor of the boot menu refuses the entry.
@@ -51,13 +58,19 @@ cat <<EOF > /etc/mkinitcpio.d/"$pkgbase".preset
 ALL_kver="$FOLDER/vmlinuz-$pkgbase"
 ALL_cmdline="$cmdline"
 
-PRESETS=('default' 'fallback')
-
 default_uki="$FOLDER/EFI/Linux/arch-$pkgbase.efi"
+
+EOF
+if [ -n "${SPARE:-}" ]; then
+  echo "PRESETS=('default')" >> /etc/mkinitcpio.d/"$pkgbase".preset
+else
+  cat <<EOF >> /etc/mkinitcpio.d/"$pkgbase".preset
+PRESETS=('default' 'fallback')
 
 fallback_uki="$FOLDER/EFI/Linux/arch-$pkgbase-fallback.efi"
 fallback_options="-S autodetect"
 EOF
+fi
 
 # The hook of sbctl signs the kernel when a preset builds no unified kernel
 # image, as the preset that mkinitcpio makes for a new kernel package does. A
