@@ -77,12 +77,22 @@ See `packer/create_chroot.sh` for an example.
 
 # Kernels
 
-The boot menu has three signed unified kernel images:
+The installation leaves three signed unified kernel images in the boot menu:
 
 * `linux`, the default.
 * `linux` with every module in its initramfs, marked fallback. Pick it after
   a change of hardware, or when the default image lacks something.
 * `linux-lts`, a spare. Pick it when an update of `linux` does not boot.
+
+An update of what the images share, like mkinitcpio, systemd or cryptsetup,
+builds all of them again, and can break all of them. So
+`known-good-image.service` copies the image of each successful boot to
+`arch-known-good.efi`, a fourth line in the menu that such an update leaves
+alone. The menu shows it with its file name while its version is that of
+another image, and with only its older version after that. Once its kernel
+package has been updated, the modules of its kernel are gone from the disk and
+it gets only as far as the emergency shell. Bring the old packages back there
+from `/var/cache/pacman/pkg` with `pacman -U` and run `mkinitcpio -P`.
 
 To add another spare kernel, here linux-zen:
 ```

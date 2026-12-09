@@ -101,3 +101,114 @@ echo "Signing $uki"
 sbctl sign -s "$uki"
 EOF
 chmod 755 /etc/initcpio/post/sbctl
+
+# The images of every kernel are built again in the same pacman transaction
+# when something they share is updated: mkinitcpio, systemd, cryptsetup, the
+# firmware. A bad update of one of those takes them all. So a copy is kept of
+# the image that the machine last booted from, as one more line in the boot
+# menu. It is a copy of a signed image with the command line inside. After an
+# update of its kernel package the modules of that kernel are gone from the
+# disk: the copy then still gets to the emergency shell of the system, which
+# is enough to bring the old packages back from /var/cache/pacman/pkg.
+cat <<'EOF' > /usr/local/sbin/keep-known-good-image
+#!/bin/sh
+# Written by bootloader-mkconfig.sh of arch-installation. Run at each boot by
+# known-good-image.service: copies the unified kernel image that this boot
+# started from to arch-known-good.efi, as it is now known to boot.
+set -eu
+
+esp=${1:-/boot}
+good=$esp/EFI/Linux/arch-known-good.efi
+
+# Set by the stub of the booted image: its path on the ESP, like
+# \EFI\Linux\arch-linux.efi, in UTF-16 after four bytes of attributes
+var=/sys/firmware/efi/efivars/StubImageIdentifier-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f
+name=$(tail -c +5 "$var" | tr -d '\0' | tr '\\' /)
+name=${name##*/}
+image=$esp/EFI/Linux/$name
+
+case $name in
+  arch-known-good.efi)
+    echo "Booted from the known good image, it stays as it is"
+    exit 0
+    ;;
+  arch-*-fallback.efi)
+    # Three times the size, and booted when the default one already failed
+    echo "Booted from a fallback image, the known good image stays as it is"
+    exit 0
+    ;;
+  arch-*.efi) ;;
+  *)
+    echo "Booted from '$name', which is not an image of bootloader-mkconfig.sh"
+    exit 0
+    ;;
+esac
+
+if ! [ -f "$image" ]; then
+  echo "$image is gone, the known good image stays as it is"
+  exit 0
+fi
+
+# Built again after the boot, the file is not what was booted
+if [ -n "$(find "$image" -newermt "$(uptime -s)")" ]; then
+  echo "$image has changed since the boot, the known good image stays as it is"
+  exit 0
+fi
+
+if [ -f "$good" ] && [ "$(sha256sum < "$image")" = "$(sha256sum < "$good")" ]; then
+  exit 0
+fi
+
+# systemd-boot lists only *.efi, so it never sees a half written copy
+trap 'rm -f "$good.new"' EXIT
+cp "$image" "$good.new"
+mv "$good.new" "$good"
+echo "Kept $image as $good"
+EOF
+chmod 755 /usr/local/sbin/keep-known-good-image
+
+cat <<EOF > /etc/systemd/system/known-good-image.service
+# Written by bootloader-mkconfig.sh of arch-installation
+[Unit]
+Description=Keep a copy of the kernel image that this boot started from
+# After whatever is set up to tell whether the boot succeeded
+Requires=boot-complete.target
+After=boot-complete.target
+RequiresMountsFor=$FOLDER
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/keep-known-good-image $FOLDER
+
+# Root, to write to the ESP, but with none of the privileges of root and
+# nothing else to write to
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=$FOLDER
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+
+KeyringMode=private
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl enable known-good-image.service
