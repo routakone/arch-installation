@@ -7,6 +7,11 @@ set -eu
 # kernel alone would leave the initramfs and the command line, which are on
 # the unencrypted ESP, to whoever gets to the disk.
 #
+# A second image, the fallback, differs only in its initramfs, which has every
+# module and not just the ones this hardware was seen to need. It is the one to
+# pick in the boot menu after a change of hardware, or when a new default image
+# lacks something. It does not help when the kernel itself is the problem.
+#
 # Run this before installing the kernel package: installing it builds the
 # image. For a kernel that is already installed build it afterwards with
 # mkinitcpio -p linux$KERNEL_SUFFIX.
@@ -35,8 +40,8 @@ EOF
 mkdir -p /etc/kernel
 echo "$root_options $kernel_hardenings" > "$cmdline"
 
-# Without default_image the initramfs is only built into the image and never
-# left on the ESP by itself.
+# Without default_image and fallback_image the initramfs is only built into
+# the image and never left on the ESP by itself.
 mkdir -p /etc/mkinitcpio.d
 cat <<EOF > /etc/mkinitcpio.d/"$pkgbase".preset
 # mkinitcpio preset file for the '$pkgbase' package
@@ -46,9 +51,12 @@ cat <<EOF > /etc/mkinitcpio.d/"$pkgbase".preset
 ALL_kver="$FOLDER/vmlinuz-$pkgbase"
 ALL_cmdline="$cmdline"
 
-PRESETS=('default')
+PRESETS=('default' 'fallback')
 
 default_uki="$FOLDER/EFI/Linux/arch-$pkgbase.efi"
+
+fallback_uki="$FOLDER/EFI/Linux/arch-$pkgbase-fallback.efi"
+fallback_options="-S autodetect"
 EOF
 
 # The hook of sbctl signs the kernel when a preset builds no unified kernel

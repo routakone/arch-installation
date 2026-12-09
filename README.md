@@ -77,13 +77,14 @@ See `packer/create_chroot.sh` for an example.
 
 # Kernel command line
 
-The command line is in the signed unified kernel image. With Secure Boot on
+The command line is in the signed unified kernel images, the default one and
+the fallback one, which has every module in its initramfs. With Secure Boot on
 it cannot be changed in the boot menu. To boot once with another one, turn
 Secure Boot off in the firmware setup: the editor of the boot menu then
 works, and the image takes the command line it gives. Turn Secure Boot back
 on afterwards.
 
-For a lasting change edit `/etc/kernel/cmdline-linux` and build the image
+For a lasting change edit `/etc/kernel/cmdline-linux` and build the images
 again with `mkinitcpio -p linux`.
 
 # TODO
