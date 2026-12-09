@@ -10,8 +10,9 @@ curdir=$(cd "$(dirname "$0")" && pwd)
 MACHINE_NAME="test"
 QEMU_IMG=${1:-"$(printf '%s\n' "$curdir"/output-arch-qemu-*/linux-arch* | tail -1)"}
 SSH_PORT="5555"
-OVMF_CODE="/usr/share/OVMF/x64/OVMF_CODE.secboot.fd"
-OVMF_VARS_TEMPLATE=/usr/share/OVMF/x64/OVMF_VARS.fd
+# Of the edk2-ovmf package, which has only the 4 MB images left
+OVMF_CODE=/usr/share/edk2/x64/OVMF_CODE.secboot.4m.fd
+OVMF_VARS_TEMPLATE=/usr/share/edk2/x64/OVMF_VARS.4m.fd
 OVMF_VARS="$curdir"/OVMF_VARS.fd
 
 if ! [ -f "$OVMF_VARS" ]; then
