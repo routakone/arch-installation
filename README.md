@@ -17,8 +17,21 @@ See `packer/create_chroot.sh` for an example.
 
 # Post setup
 
-* Enroll secureboot keys with `sbctl enroll-keys --yolo` or add Microsoft keys
-  also. Yolo might break gpu initialization.
+* Enroll the Secure Boot keys, with the firmware in setup mode. Take the first
+  of these that works:
+  * `sbctl enroll-keys` enrolls your own keys only. sbctl refuses when the
+    machine has option ROMs, like that of a graphics card: they would no
+    longer load.
+  * `sbctl enroll-keys --tpm-eventlog` adds the checksums of the option ROMs
+    of this machine. sbctl calls it experimental. Enroll again after changing
+    such a device or updating its firmware. Before trying, make sure there is
+    a way to see the firmware setup without the option ROMs, like a display on
+    the graphics of the processor.
+  * `sbctl enroll-keys --microsoft` adds the keys of Microsoft, and with them
+    everything Microsoft has signed. That includes the boot loaders of other
+    distributions, whose kernels boot with any initramfs. So whoever gets to
+    the disk can again have the machine ask for the disk password with their
+    own code, as before the kernel image was signed as a whole.
 
 * Start other services provided by
   [arch-setup](https://github.com/routakone/arch-setup).

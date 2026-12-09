@@ -36,10 +36,11 @@ SYSTEMD_ESP_PATH=/boot sbctl verify /boot/EFI/Linux/arch-linux.efi | grep 'is si
 cp /usr/share/edk2-shell/x64/Shell.efi /boot/Shellx64.efi
 sbctl sign -s /boot/Shellx64.efi
 
-echo When using your own PK
-echo sbctl enroll-keys --yes-this-might-brick-my-machine
-echo or
-echo sbctl enroll-keys -m
+echo After the reboot, with the firmware in setup mode:
+echo sbctl enroll-keys
+echo or, when it refuses because of option ROMs:
+echo sbctl enroll-keys --tpm-eventlog
+echo See README.md before adding the keys of Microsoft with --microsoft
 
 sbctl status
 # Lsblk does not work in our chroot... TODO
