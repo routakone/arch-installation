@@ -3,6 +3,7 @@ set -eux
 
 curdir=$(cd "$(dirname "$0")" && pwd)
 . "$curdir"/../options
+. "$curdir"/../lib.sh
 
 pacman -S --noconfirm etckeeper
 git config --global user.email root@local
@@ -32,7 +33,7 @@ systemctl enable postfix
 # Fetch and build our packages
 useradd --create-home --system --user-group --comment devops --shell /bin/sh devops
 passwd -l devops
-echo 'devops ALL=(root) NOPASSWD: ALL' > /etc/sudoers.d/devops
+allow_devops_sudo
 
 fpr=D47AF080A89B17BA083053B68DFE60B7327D52D6
 mkdir -m 755 /opt/installation

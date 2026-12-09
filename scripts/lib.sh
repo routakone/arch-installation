@@ -11,3 +11,11 @@ ask_continue() {
     fi
   fi
 }
+
+# The build account installs the packages it builds, which takes root. The
+# rule lasts for the calling script only, so it is not left behind when that
+# fails. To be called once and not in a subshell: it sets the EXIT trap.
+allow_devops_sudo() {
+  trap 'rm -f /etc/sudoers.d/devops' EXIT
+  echo 'devops ALL=(root) NOPASSWD: ALL' > /etc/sudoers.d/devops
+}

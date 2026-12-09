@@ -3,6 +3,7 @@ set -eux
 
 curdir=$(cd "$(dirname "$0")" && pwd)
 . "$curdir"/../options
+. "$curdir"/../lib.sh
 
 #ssh-keygen -A
 #systemctl enable sshd.service
@@ -21,6 +22,7 @@ pacman -S --noconfirm networkmanager
 )
 
 pacman -S --noconfirm --ask 4 iptables-nft
+allow_devops_sudo
 sudo -iu devops sh <<EOF
 set -eu
 git clone https://github.com/routakone/network-hardening.git
