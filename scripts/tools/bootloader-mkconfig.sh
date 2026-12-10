@@ -149,6 +149,75 @@ run_emergencyhook() {
 }
 EOF
 
+# A signed image opens the LUKS volume that has the UUID of its command line
+# and starts what is inside. The UUID is no secret, and that of the real
+# volume can be changed without its password. So a volume of someone else, on
+# a USB stick say, can take its place: opened with a password of their own it
+# starts their system, under Secure Boot, and that one asks the user for the
+# real password. So the root file system holds a secret, and the images the
+# checksum of it, to tell the root they were built for. Nobody gets to the
+# secret without the password of the disk, and the checksum does not give it
+# away.
+if ! [ -s /etc/root-identity ]; then
+  (
+    umask 077
+    head -c 32 /dev/urandom | base64 > /etc/root-identity
+  )
+fi
+cat <<'EOF' > /etc/initcpio/install/rootidentity
+#!/bin/bash
+# Written by bootloader-mkconfig.sh of arch-installation
+
+build() {
+    local identity=/etc/root-identity sum
+
+    add_runscript
+    if ! [ -s "$identity" ]; then
+        error "%s is missing: with Secure Boot on the image will not boot. bootloader-mkconfig.sh of arch-installation creates the file." "$identity"
+        return 1
+    fi
+    sum=$(sha256sum < "$identity")
+    echo "${sum%% *}" > "$BUILDROOT/etc/root-identity.sha256"
+}
+
+help() {
+    cat <<HELPEOF
+Starts the root file system only when its /etc/root-identity is the one this
+image was built with. The image has the checksum of the file. Goes with the
+lockshell hook: what does not match ends in the emergency shell.
+HELPEOF
+}
+EOF
+cat <<'EOF' > /etc/initcpio/hooks/rootidentity
+#!/usr/bin/ash
+# Written by bootloader-mkconfig.sh of arch-installation
+
+run_latehook() {
+    local identity=/sysroot/etc/root-identity want have
+
+    want=$(cat /etc/root-identity.sha256 2>/dev/null)
+    # Not a link: it would lead to a file of the initramfs
+    if [ -f "$identity" ] && ! [ -L "$identity" ]; then
+        have=$(sha256sum < "$identity")
+        have=${have%% *}
+    fi
+    if [ -n "$want" ] && [ "$want" = "$have" ]; then
+        return 0
+    fi
+
+    err "This is not the root file system that this image was built for:"
+    echo "its /etc/root-identity does not match. Nothing of it has been started."
+    echo "Unless the root was just restored from a backup, it is not yours: look"
+    echo "for a disk that does not belong in the machine."
+    # What the init does itself before its emergency shell. With Secure Boot
+    # on the lockshell hook ends it here.
+    # shellcheck disable=SC2086
+    run_hookfunctions 'run_emergencyhook' 'emergency hook' $EMERGENCYHOOKS
+    echo "Type 'exit' to boot it anyway"
+    launch_interactive_shell
+}
+EOF
+
 # The images of every kernel are built again in the same pacman transaction
 # when something they share is updated: mkinitcpio, systemd, cryptsetup, the
 # firmware. A bad update of one of those takes them all. So a copy is kept of

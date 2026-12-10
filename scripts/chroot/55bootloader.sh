@@ -18,8 +18,8 @@ pacman -S --noconfirm mkinitcpio
 #echo 'HOOKS=(base systemd autodetect modconf kms keyboard block sd-encrypt filesystems fsck)' > /etc/mkinitcpio.conf.d/encrypted.conf
 # Cannot access console on emergency with systemd
 # microcode: the unified kernel image has no initrd lines to load it with
-# lockshell: of bootloader-mkconfig.sh, see there
-echo 'HOOKS=(base udev lockshell autodetect microcode modconf kms keyboard keymap consolefont block encrypt filesystems fsck)' > /etc/mkinitcpio.conf.d/encrypted.conf
+# lockshell, rootidentity: of bootloader-mkconfig.sh, see there
+echo 'HOOKS=(base udev lockshell autodetect microcode modconf kms keyboard keymap consolefont block encrypt rootidentity filesystems fsck)' > /etc/mkinitcpio.conf.d/encrypted.conf
 echo 'BINARIES=(btrfs)' >> /etc/mkinitcpio.conf.d/encrypted.conf
 
 # Before the kernel: installing it builds and signs the unified kernel images

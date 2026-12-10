@@ -122,6 +122,21 @@ a root shell without a password, and in a signed image it would be there for
 anyone at the keyboard, to have it ask for the disk password the way the real
 prompt does. To get the shell turn Secure Boot off in the firmware setup.
 
+# Root file system
+
+An image starts only the root file system it was built on. `/etc/root-identity`
+there is a secret, and the images have its checksum. Without that a LUKS
+volume of someone else with the UUID of the real one, on a USB stick say,
+would be opened with their password and its system started under Secure Boot,
+to ask for the real password. With a root that does not match, the image says
+so and goes to the emergency shell, so with Secure Boot on it powers off.
+
+A root restored from a backup onto a new installation has another
+`/etc/root-identity` than the images there. Boot it with Secure Boot off,
+`exit` the emergency shell, and build the images again with `mkinitcpio -P`.
+Whoever has the file can make a root that the images start, so it is not for
+sharing.
+
 # TODO
 
 * gpg pubring.db.lock is held
