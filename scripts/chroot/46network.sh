@@ -25,6 +25,7 @@ pacman -S --noconfirm --ask 4 iptables-nft
 allow_devops_sudo
 sudo -iu devops sh <<EOF
 set -eu
+rm -rf network-hardening
 git clone https://github.com/routakone/network-hardening.git
 cd network-hardening
 git verify-commit -v HEAD
@@ -42,7 +43,6 @@ systemctl enable systemd-resolved.service
 systemctl enable nftables.service
 
 #inet_iface=$(ip addr show | awk '/inet.*brd/{print $NF; exit}')
-cat >> /etc/nftables.conf <<EOF
-define inet_iface = "$INET_IFACE"
-include "/etc/nftables/*"
-EOF
+# Twice in the file, the define would keep the rules from loading
+add_line /etc/nftables.conf "define inet_iface = \"$INET_IFACE\""
+add_line /etc/nftables.conf 'include "/etc/nftables/*"'

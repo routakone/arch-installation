@@ -13,7 +13,8 @@ echo "root:$ROOT_ENCRYPTED_PASSWORD" | chpasswd --encrypted
 set -x
 
 pacman -S --noconfirm zsh
-useradd --create-home --user-group --comment "$NORMAL_USER_REAL_NAME" --shell /usr/bin/zsh "$NORMAL_USER"
+getent passwd "$NORMAL_USER" > /dev/null ||
+  useradd --create-home --user-group --comment "$NORMAL_USER_REAL_NAME" --shell /usr/bin/zsh "$NORMAL_USER"
 gpasswd -a "$NORMAL_USER" users
 gpasswd -a "$NORMAL_USER" games
 # Sees the processes of every user, which proc-hidepid.service hides from the
@@ -45,7 +46,9 @@ set -eux
 gpg --batch --no-tty --import < /opt/installation/gpgpubkey
 printf '5\ny\n' | gpg --command-fd 0 --batch --no-tty --edit-key $fpr trust
 
-git clone https://github.com/routakone/dotfiles.git
+# A checkout that is there stays: in the home of the user it may not be ours
+# to remove
+[ -d dotfiles ] || git clone https://github.com/routakone/dotfiles.git
 cd dotfiles
 git verify-commit -v HEAD
 cd pacman/myhome
@@ -71,7 +74,8 @@ SUDOERS ALL=(ALL:ALL) ALL
 EOF
 
 
-useradd --create-home --user-group --comment "$ADMIN_USER" --shell /usr/bin/zsh "$ADMIN_USER"
+getent passwd "$ADMIN_USER" > /dev/null ||
+  useradd --create-home --user-group --comment "$ADMIN_USER" --shell /usr/bin/zsh "$ADMIN_USER"
 gpasswd -a "$ADMIN_USER" users
 # Use sudo
 passwd -l "$ADMIN_USER"

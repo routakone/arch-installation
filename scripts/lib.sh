@@ -12,6 +12,12 @@ ask_continue() {
   fi
 }
 
+# Appends the line to the file unless it is there, so that a script can be
+# run again
+add_line() {
+  grep -qxF -- "$2" "$1" 2>/dev/null || printf '%s\n' "$2" >> "$1"
+}
+
 # The build account installs the packages it builds, which takes root. The
 # rule lasts for the calling script only, so it is not left behind when that
 # fails. To be called once and not in a subshell: it sets the EXIT trap.

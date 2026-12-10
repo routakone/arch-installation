@@ -17,30 +17,31 @@ pacman -S --noconfirm \
   base-devel \
   apparmor
 
-cat >> /etc/postfix/main.cf <<EOF
-
-#For local delivery only
-inet_interfaces = loopback-only
-mynetworks_style = host
-relay_transport = error
-relay_domains =
-default_transport = error
-notify_classes = resource, software, bounce, 2bounce, delay, policy, protocol
-default_destination_rate_delay = 1s
-EOF
+# For local delivery only. postconf sets each in place, so a second run does
+# not leave them twice.
+postconf -e \
+  'inet_interfaces = loopback-only' \
+  'mynetworks_style = host' \
+  'relay_transport = error' \
+  'relay_domains =' \
+  'default_transport = error' \
+  'notify_classes = resource, software, bounce, 2bounce, delay, policy, protocol' \
+  'default_destination_rate_delay = 1s'
 systemctl enable postfix
 
-# Fetch and build our packages
-useradd --create-home --system --user-group --comment devops --shell /bin/sh devops
+# Fetch and build our packages. The home of the build account is ours alone:
+# what an earlier run left there is removed and built again.
+getent passwd devops > /dev/null || useradd --create-home --system --user-group --comment devops --shell /bin/sh devops
 passwd -l devops
 allow_devops_sudo
 
 fpr=D47AF080A89B17BA083053B68DFE60B7327D52D6
-mkdir -m 755 /opt/installation
+mkdir -p -m 755 /opt/installation
 install -m 644 "$curdir"/../gpgpubkey /opt/installation/gpgpubkey
 
 sudo -iu devops sh <<EOF
 set -eu
+rm -rf yay yay.tar.gz
 wget https://aur.archlinux.org/cgit/aur.git/snapshot/yay.tar.gz
 tar -xaf yay.tar.gz
 cd yay
@@ -52,6 +53,7 @@ set -eu
 gpg --batch --no-tty --import < /opt/installation/gpgpubkey
 printf '5\ny\n' | gpg --command-fd 0 --batch --no-tty --edit-key $fpr trust
 
+rm -rf shlib
 git clone https://github.com/routakone/shlib.git
 cd shlib
 git verify-commit -v HEAD
@@ -60,6 +62,7 @@ EOF
 
 sudo -iu devops sh <<EOF
 set -eu
+rm -rf arch-setup
 git clone https://github.com/routakone/arch-setup.git
 cd arch-setup
 git verify-commit -v HEAD
@@ -75,7 +78,7 @@ systemctl enable ras-mc-ctl.service rasdaemon.service
 # The users see only their own processes, the proc group all of them
 systemctl enable proc-hidepid.service
 
-ln -s /usr/bin/nvim /usr/local/bin/vim
+ln -sf /usr/bin/nvim /usr/local/bin/vim
 systemctl enable apparmor.service
 
 # default 3 is annoying
@@ -83,6 +86,7 @@ echo 'deny = 30' > /etc/security/faillock.conf
 
 sudo -iu devops sh <<EOF
 set -eu
+rm -rf btrfs-setup
 git clone https://github.com/routakone/btrfs-setup.git
 cd btrfs-setup
 git verify-commit -v HEAD
