@@ -4,6 +4,12 @@ set -eux
 curdir=$(cd "$(dirname "$0")" && pwd)
 . "$curdir"/../options
 . "$curdir"/../current
+# The password of the admin account is locked below, and with one name for
+# both that would be the password of the user
+if [ "$NORMAL_USER" = "$ADMIN_USER" ]; then
+  echo "NORMAL_USER and ADMIN_USER of scripts/options are to be two accounts" >&2
+  exit 1
+fi
 # Without xtrace wherever a password hash is expanded: they are not for the
 # log of the installation
 set +x
