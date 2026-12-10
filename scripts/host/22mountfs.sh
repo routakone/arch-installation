@@ -19,8 +19,12 @@ mount_once "${ROOTMAPPER}[/home]" "$ROOT"/home \
   mount -vo rbind,nosuid,nodev "$BTRFSROOT"/home "$ROOT"/home
 mount_once "${ROOTMAPPER}[/var_log]" "$ROOT"/var/log \
   mount -vo rbind,nosuid,nodev "$BTRFSROOT"/var_log "$ROOT"/var/log
-# Nested, so that the snapshots of root leave the package cache out
-[ -d "$ROOT"/var/cache/pacman/pkg ] || btrfs subvolume create "$ROOT"/var/cache/pacman/pkg
+# Nested, so that the snapshots of root leave the package cache out. A root
+# made from such a snapshot has a directory in its place that cannot be
+# written to. rmdir takes that away, as it does an empty subvolume.
+pkg_cache="$ROOT"/var/cache/pacman/pkg
+[ ! -d "$pkg_cache" ] || rmdir "$pkg_cache" 2> /dev/null || true
+[ -d "$pkg_cache" ] || btrfs subvolume create "$pkg_cache"
 #mount -vo subvol=$PACMANSUBVOL "$PACMANBTRFSDEV" "$ROOT"/var/cache/pacman
 
 mkdir -p "$ROOT"/boot
