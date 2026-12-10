@@ -6,11 +6,13 @@ case $- in *x*) set +x; _options_xtrace=1 ;; esac
 
 SWAPSIZE=32G
 SECTOR_SIZE=512
+# The drive to erase and install on. The scripts find its partitions by their
+# numbers. Names like nvme0n1 go by the order the drives were found in, which
+# can change from one boot to the next: with more than one drive in the
+# machine, give a link of /dev/disk/by-id.
 #DISK=/dev/vda
 DISK=/dev/nvme0n1
 
-PARTITION=/dev/nvme0n1p3
-EFI_PARTITION=/dev/nvme0n1p1
 ROOTMAPPER=/dev/mapper/crypt_root
 
 #CRYPT_PASSWORD=

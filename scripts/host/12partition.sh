@@ -35,14 +35,10 @@ sgdisk -n 3:0:"$(( end_position - (end_position + 1) % 2048))" -c 0:"Linux files
 
 # Wait for the partition device nodes
 udevadm settle
-# Partitions of a drive whose name ends in a digit get a p separator
-case $drive in
-  *[0-9]) p=p ;;
-  *) p= ;;
-esac
-wipefs --all "$drive"${p}1
-wipefs --all "$drive"${p}2
-wipefs --all "$drive"${p}3
+for number in 1 2 3; do
+  partition=$(disk_partition "$number")
+  wipefs --all "$partition"
+done
 
 echo DONE:
 sgdisk -p "$drive"

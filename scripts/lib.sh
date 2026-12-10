@@ -12,6 +12,18 @@ ask_continue() {
   fi
 }
 
+# The partition of $DISK with the number, by the name the kernel has for it.
+# So the partitions are always those of the drive that was partitioned, and
+# $DISK can be any name of the drive, like a link of /dev/disk/by-id.
+disk_partition() {
+  _part=$(lsblk -nrpo NAME,PARTN "$DISK" | awk -v n="$1" '$2 == n { print $1 }')
+  if ! [ -b "$_part" ]; then
+    echo "$DISK has no partition $1" >&2
+    return 1
+  fi
+  echo "$_part"
+}
+
 # Unmounts and closes what the host scripts mount and open, as far as it is
 # there. So it also clears the way after a run that failed.
 close_installation() {

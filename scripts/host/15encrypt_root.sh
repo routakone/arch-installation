@@ -3,7 +3,8 @@ set -eux
 
 curdir=$(cd "$(dirname "$0")" && pwd)
 . "$curdir"/../options
-partition=$PARTITION
+. "$curdir"/../lib.sh
+partition=$(disk_partition 3)
 # Batch mode needs the password in the child even when it is set in the options
 [ -z "${CRYPT_PASSWORD+x}" ] || export CRYPT_PASSWORD
 

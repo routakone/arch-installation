@@ -3,6 +3,9 @@ set -eu
 
 curdir=$(cd "$(dirname "$0")" && pwd)
 . "$curdir"/../options
+. "$curdir"/../lib.sh
+
+efi_partition=$(disk_partition 1)
 
 # Whatever is there already stays, so that the script can be run again
 mkdir -vp "$ROOT"
@@ -19,4 +22,4 @@ mountpoint -q "$ROOT"/var/log || mount -vo rbind,nosuid,nodev "$BTRFSROOT"/var_l
 
 mkdir -p "$ROOT"/boot
 # genfstab carries the umask over to the fstab
-mountpoint -q "$ROOT"/boot || mount -o umask=0077 "$EFI_PARTITION" "$ROOT"/boot
+mountpoint -q "$ROOT"/boot || mount -o umask=0077 "$efi_partition" "$ROOT"/boot

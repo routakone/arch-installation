@@ -6,7 +6,8 @@ if [ -f "$curdir"/../current ]; then
   . "$curdir"/../current
 fi
 . "$curdir"/../options
-partition=${1:-$PARTITION}
+. "$curdir"/../lib.sh
+partition=${1:-$(disk_partition 3)}
 
 if [ -b "$ROOTMAPPER" ]; then
   echo "$ROOTMAPPER is open already"
