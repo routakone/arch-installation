@@ -15,6 +15,10 @@ Scripts for installing arch linux.
 
 See `packer/create_chroot.sh` for an example.
 
+When a script fails, run it again and go on from there: each of them can be
+run a second time. Or start over from `scripts/host/12partition.sh`, which
+first unmounts and closes what the earlier run left.
+
 # Post setup
 
 * Enroll the Secure Boot keys, with the firmware in setup mode. Take the first

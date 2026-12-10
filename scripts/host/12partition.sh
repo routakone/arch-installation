@@ -11,6 +11,16 @@ drive=$DISK
 sgdisk -p "$drive"
 ask_continue
 
+# What an earlier run left mounted and open is in the way
+close_installation
+# Nothing else of the drive is to be in use either. sgdisk would wipe the
+# partition table of a drive that is, before blkdiscard refuses it.
+if lsblk -nro TYPE,MOUNTPOINTS "$drive" | awk '($1 != "disk" && $1 != "part") || NF > 1 { busy = 1 } END { exit !busy }'; then
+  lsblk "$drive" >&2
+  echo "$drive is in use, not touching it" >&2
+  exit 1
+fi
+
 sgdisk --zap-all "$drive"
 
 blkdiscard -v "$drive"

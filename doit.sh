@@ -4,6 +4,7 @@ set -eux
 # TODO configure basic iptables rules for the duration of the installation
 
 . scripts/options
+. scripts/lib.sh
 # Without xtrace: the password hashes are not for the log
 set +x
 : "${USER_ENCRYPTED_PASSWORD:?set it in scripts/options}"
@@ -26,7 +27,5 @@ done
 rm -r "$ROOT"/root/installation
 trap - EXIT
 
-umount -vR "$ROOT"
-umount "$BTRFSROOT"
-cryptsetup close "$ROOTMAPPER"
+close_installation
 echo "Arch OS installation done"

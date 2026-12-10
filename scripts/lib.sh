@@ -12,6 +12,20 @@ ask_continue() {
   fi
 }
 
+# Unmounts and closes what the host scripts mount and open, as far as it is
+# there. So it also clears the way after a run that failed.
+close_installation() {
+  if mountpoint -q "$ROOT"; then
+    umount -vR "$ROOT"
+  fi
+  if mountpoint -q "$BTRFSROOT"; then
+    umount -v "$BTRFSROOT"
+  fi
+  if [ -b "$ROOTMAPPER" ]; then
+    cryptsetup close "$ROOTMAPPER"
+  fi
+}
+
 # Appends the line to the file unless it is there, so that a script can be
 # run again
 add_line() {
