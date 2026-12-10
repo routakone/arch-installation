@@ -24,6 +24,17 @@ disk_partition() {
   echo "$_part"
 }
 
+# Exits unless the mapping $ROOTMAPPER is of the partition. One of that name
+# that was open before could be of any drive, and is not for us to format.
+check_rootmapper() {
+  _backing=$(lsblk -nsro KNAME "$ROOTMAPPER" | sed -n 2p)
+  if [ "$_backing" != "$(lsblk -ndo KNAME "$1")" ]; then
+    echo "$ROOTMAPPER is open on /dev/$_backing and not on $1." >&2
+    echo "Close it, or set another ROOTMAPPER in scripts/options." >&2
+    exit 1
+  fi
+}
+
 # Unmounts and closes what the host scripts mount and open, as far as it is
 # there. So it also clears the way after a run that failed.
 close_installation() {

@@ -10,6 +10,7 @@ fi
 partition=${1:-$(disk_partition 3)}
 
 if [ -b "$ROOTMAPPER" ]; then
+  check_rootmapper "$partition"
   echo "$ROOTMAPPER is open already"
   exit 0
 fi
