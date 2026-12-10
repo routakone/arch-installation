@@ -114,7 +114,8 @@ pacman -S linux-zen
 ```
 Without `SPARE=1` the kernel becomes the default and gets a fallback image
 too. The two images of a kernel take about 320 MB of the ESP, a spare one
-about 70 MB.
+about 70 MB. An image that the ESP has no room for is left out: mkinitcpio
+ends with `No space left on device`, and the other images stay as they are.
 
 # Kernel command line
 
@@ -184,6 +185,36 @@ mount -a
 system does, and complains of the lines of `/etc/fstab` for drives that are not
 open, like that of the backups. When done, `exit`, `umount -R /mnt` and
 `cryptsetup close root`.
+
+## The ESP
+
+Nothing on the ESP is needed to make it again: all of it comes from the root
+file system. In the running system, or in the chroot above:
+```
+bootctl install
+for dir in /usr/lib/modules/*/; do
+  install -m 644 "$dir"vmlinuz /boot/vmlinuz-"$(cat "$dir"pkgbase)"
+done
+mkinitcpio -P
+```
+The loop copies the kernels to where the images are built from, as installing
+a kernel package does. While the copies there are those of the installed
+packages, `mkinitcpio -P` alone builds the images again.
+
+When the file system of the ESP is beyond `fsck.fat`, make a new one first:
+```
+mkfs.fat -F32 -n ESP /dev/nvme0n1p1
+blkid -s UUID -o value /dev/nvme0n1p1
+```
+Give the UUID to the line of `/boot` in `/etc/fstab` and `mount /boot`. After
+`bootctl install` write `/boot/loader/loader.conf` again, with the image of
+the default kernel:
+```
+default  arch-linux.efi
+timeout  4
+console-mode max
+editor   yes
+```
 
 # TODO
 
