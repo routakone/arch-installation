@@ -64,6 +64,10 @@ EOF
 # many more sources: the plugins of the editor and what their builds download
 rm -f /etc/sudoers.d/nopasswduser
 
+# Of myhome: gives pipewire its realtime priority. Needs to be started before
+# gdm to avoid warnings
+systemctl enable rtkit-daemon.service
+
 as_user <<EOF
 set -eux
 cd dotfiles
