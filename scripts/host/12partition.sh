@@ -8,7 +8,9 @@ curdir=$(cd "$(dirname "$0")" && pwd)
 #NOTE uuid not known if not yet partitioned
 drive=$DISK
 
+lsblk -o NAME,SIZE,MODEL,SERIAL,FSTYPE,LABEL,MOUNTPOINTS "$drive"
 sgdisk -p "$drive"
+echo "Everything on $drive will be erased"
 ask_continue
 
 # What an earlier run left mounted and open is in the way
