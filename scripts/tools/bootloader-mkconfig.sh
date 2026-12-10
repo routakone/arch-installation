@@ -102,6 +102,53 @@ sbctl sign -s "$uki"
 EOF
 chmod 755 /etc/initcpio/post/sbctl
 
+# Whatever fails in the initramfs ends in a shell: as root, without a
+# password, and in a signed image, so with Secure Boot on too. A disk that is
+# not found is enough to get there. Whoever is at the keyboard can then have
+# that shell ask for the disk password the way the real prompt does, and leave
+# the machine waiting for its user. So with Secure Boot on there is no shell.
+# It is for mending a system that does not boot, and for that Secure Boot is
+# turned off in the firmware setup, as for another command line.
+mkdir -p /etc/initcpio/install /etc/initcpio/hooks
+cat <<'EOF' > /etc/initcpio/install/lockshell
+#!/bin/bash
+# Written by bootloader-mkconfig.sh of arch-installation
+
+build() {
+    add_runscript
+}
+
+help() {
+    cat <<HELPEOF
+Powers the machine off where the initramfs would start its emergency shell,
+when Secure Boot is on. The shell runs as root without a password, and in a
+signed image it would do so for anyone at the keyboard.
+HELPEOF
+}
+EOF
+cat <<'EOF' > /etc/initcpio/hooks/lockshell
+#!/usr/bin/ash
+# Written by bootloader-mkconfig.sh of arch-installation
+
+run_emergencyhook() {
+    local state
+    # Four bytes of attributes, then 1 when Secure Boot is on
+    state=$(tail -c 1 /sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c 2>/dev/null | xxd -p)
+    [ "$state" = 01 ] || return 0
+
+    {
+        echo
+        echo "Secure Boot is on, so there is no emergency shell: it would be a root shell"
+        echo "in a signed image, for anyone at the keyboard. To get it, turn Secure Boot"
+        echo "off in the firmware setup."
+        echo "Press enter to power off."
+        # Without a console to read from, leave the time to read the above
+        read -r _ || sleep 30
+    } 0</dev/console 1>/dev/console 2>/dev/console
+    poweroff -f
+}
+EOF
+
 # The images of every kernel are built again in the same pacman transaction
 # when something they share is updated: mkinitcpio, systemd, cryptsetup, the
 # firmware. A bad update of one of those takes them all. So a copy is kept of

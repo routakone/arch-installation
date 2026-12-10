@@ -114,6 +114,14 @@ For a lasting change edit the file of the kernel package, like
 `/etc/kernel/cmdline-linux`, and build its images again with
 `mkinitcpio -p linux`.
 
+# Emergency shell
+
+With Secure Boot on the initramfs has no emergency shell. Where it would start
+one, like when the disk is not found, it says so and powers off. The shell is
+a root shell without a password, and in a signed image it would be there for
+anyone at the keyboard, to have it ask for the disk password the way the real
+prompt does. To get the shell turn Secure Boot off in the firmware setup.
+
 # TODO
 
 * gpg pubring.db.lock is held
