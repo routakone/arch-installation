@@ -216,6 +216,33 @@ console-mode max
 editor   yes
 ```
 
+## Root from a snapshot
+
+The snapshots of btrbk are in `_btrbk_snap` at the top level of the file
+system, which is mounted on `/media/btrfs_root`. From the installation medium
+`mount -o subvolid=5 /dev/mapper/root /mnt` gets there. In that directory:
+```
+mv root root.old
+btrfs subvolume snapshot _btrbk_snap/root.<time> root
+rmdir root/var/cache/pacman/pkg
+mv root.old/var/cache/pacman/pkg root/var/cache/pacman/pkg
+```
+The package cache is a subvolume inside the root, and a snapshot leaves it
+out. What the snapshot has in its place is a directory that cannot be written
+to, and pacman fails on it. So the cache is moved over, and so are the other
+subvolumes that were made inside the root, like `/var/cache/aurup/yay`.
+
+The next boot starts the snapshot, with the images of the old root: the ESP
+is in no snapshot. Where the kernel was updated in between, the snapshot does
+not have the modules of the kernel in the images, and the system comes up
+with the drivers of the initramfs alone. Make the images again as in
+[The ESP](#the-esp), with the loop, and boot once more. After that
+`btrfs subvolume delete -R root.old` removes the old root.
+
+An `/etc/fstab` of an older genfstab has `subvolid=` next to `subvol=` in its
+lines. Remove it there: a subvolume made from a snapshot has another number,
+and a `/home` or `/var/log` replaced this way would not be mounted.
+
 # TODO
 
 * gpg pubring.db.lock is held
