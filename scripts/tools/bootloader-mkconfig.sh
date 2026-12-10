@@ -230,8 +230,9 @@ EOF
 # the image that the machine last booted from, as one more line in the boot
 # menu. It is a copy of a signed image with the command line inside. After an
 # update of its kernel package the modules of that kernel are gone from the
-# disk: the copy then still gets to the emergency shell of the system, which
-# is enough to bring the old packages back from /var/cache/pacman/pkg.
+# disk: the copy then still starts the system, with the drivers that its
+# initramfs has, which is enough to bring the old packages back from
+# /var/cache/pacman/pkg.
 cat <<'EOF' > /usr/local/sbin/keep-known-good-image
 #!/bin/sh
 # Written by bootloader-mkconfig.sh of arch-installation. Run at each boot by

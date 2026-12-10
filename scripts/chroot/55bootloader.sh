@@ -23,6 +23,11 @@ pacman -S --noconfirm mkinitcpio btrfs-progs
 # lockshell, rootidentity: of bootloader-mkconfig.sh, see there
 echo 'HOOKS=(base udev lockshell autodetect microcode modconf kms keyboard keymap consolefont block encrypt rootidentity filesystems fsck)' > /etc/mkinitcpio.conf.d/encrypted.conf
 echo 'BINARIES=(btrfs)' >> /etc/mkinitcpio.conf.d/encrypted.conf
+# Loaded by the image itself, so that /boot can be mounted when the modules of
+# its kernel are not on the disk: under the known good image after an update
+# of the kernel, or with a root from a snapshot of before one. Without /boot
+# the boot ends in the emergency mode, where no image can be built either.
+echo 'MODULES=(vfat)' >> /etc/mkinitcpio.conf.d/encrypted.conf
 
 # Before the kernel: installing it builds and signs the unified kernel images
 # from the preset this writes. /boot/vmlinuz-linux is not signed, see there.

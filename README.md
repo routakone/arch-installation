@@ -100,8 +100,9 @@ builds all of them again, and can break all of them. So
 alone. The menu shows it with its file name while its version is that of
 another image, and with only its older version after that. Once its kernel
 package has been updated, the modules of its kernel are gone from the disk and
-it gets only as far as the emergency shell. Bring the old packages back there
-from `/var/cache/pacman/pkg` with `pacman -U` and run `mkinitcpio -P`.
+it comes up with the drivers of its initramfs alone: the console, the drives
+and `/boot`, but no network. Bring the old packages back from
+`/var/cache/pacman/pkg` with `pacman -U` and run `mkinitcpio -P`.
 
 To add another spare kernel, here linux-zen:
 ```
