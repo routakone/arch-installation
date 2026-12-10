@@ -3,7 +3,6 @@ set -eux
 
 curdir=$(cd "$(dirname "$0")" && pwd)
 . "$curdir"/../options
-. "$curdir"/../current
 # The password of the admin account is locked below, and with one name for
 # both that would be the password of the user
 if [ "$NORMAL_USER" = "$ADMIN_USER" ]; then
