@@ -33,6 +33,11 @@ See `packer/create_chroot.sh` for an example.
     the disk can again have the machine ask for the disk password with their
     own code, as before the kernel image was signed as a whole.
 
+* Set a password for the firmware setup. Secure Boot is turned off there, and
+  with it off the machine asks for the disk password with anyone's code again.
+  On many desktop boards clearing the CMOS removes the password, so it stops
+  someone at the keyboard, not someone who opens the case.
+
 * Start other services provided by
   [arch-setup](https://github.com/routakone/arch-setup).
 
