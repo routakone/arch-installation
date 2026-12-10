@@ -14,7 +14,9 @@ sbctl sign -s /usr/lib/systemd/boot/efi/systemd-bootx64.efi
 bootctl install
 systemctl enable systemd-boot-update.service
 
-pacman -S --noconfirm mkinitcpio
+# btrfs-progs: the btrfs of BINARIES below. Without the package mkinitcpio
+# leaves the binary out of the images, with only an error among its output.
+pacman -S --noconfirm mkinitcpio btrfs-progs
 #echo 'HOOKS=(base systemd autodetect modconf kms keyboard block sd-encrypt filesystems fsck)' > /etc/mkinitcpio.conf.d/encrypted.conf
 # Cannot access console on emergency with systemd
 # microcode: the unified kernel image has no initrd lines to load it with
