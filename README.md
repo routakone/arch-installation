@@ -42,6 +42,9 @@ first unmounts and closes what the earlier run left.
   On many desktop boards clearing the CMOS removes the password, so it stops
   someone at the keyboard, not someone who opens the case.
 
+* Make a copy of the LUKS header, and see to the rest of what
+  [Recovery](#recovery) lists to have.
+
 * Start other services provided by
   [arch-setup](https://github.com/routakone/arch-setup).
 
@@ -146,6 +149,41 @@ A root restored from a backup onto a new installation has another
 `exit` the emergency shell, and build the images again with `mkinitcpio -P`.
 Whoever has the file can make a root that the images start, so it is not for
 sharing.
+
+# Recovery
+
+Have these while the machine still works:
+
+* A copy of the LUKS header, kept somewhere else than on the drive:
+  ```
+  cryptsetup luksHeaderBackup /dev/nvme0n1p3 --header-backup-file luks-header.img
+  ```
+  The header is the first 16 MiB of the partition. Once something has written
+  over it the password opens nothing, and `cryptsetup luksHeaderRestore` with
+  the copy is the only way back. The copy opens the drive with the password of
+  the day it was made, also after the password of the drive has been changed:
+  make a new copy then and destroy the old one.
+* Backups that open without this drive: with a password you know, and not
+  only with a key file that is on the root file system.
+* The backups encrypted. That of `root` has the Secure Boot keys of
+  `/var/lib/sbctl` and `/etc/root-identity` in it.
+* The password of the firmware setup. What is done from the installation
+  medium below needs Secure Boot off.
+
+## From the installation medium
+
+Turn Secure Boot off in the firmware setup: the medium is not signed with the
+keys of the machine. Then open the system and go in:
+```
+cryptsetup open /dev/nvme0n1p3 root
+mount -o subvol=root /dev/mapper/root /mnt
+arch-chroot /mnt
+mount -a
+```
+`mount -a` is given inside. It mounts `/home`, `/var/log` and `/boot` as the
+system does, and complains of the lines of `/etc/fstab` for drives that are not
+open, like that of the backups. When done, `exit`, `umount -R /mnt` and
+`cryptsetup close root`.
 
 # TODO
 
