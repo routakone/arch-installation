@@ -35,6 +35,22 @@ check_rootmapper() {
   fi
 }
 
+# Runs the mount command that follows the mount point, unless something is
+# mounted there: then the script is being run again. Either way it has to be
+# the source, as findmnt names it, that is there afterwards. The installation
+# is not to go on into something else that was mounted there.
+mount_once() {
+  _source=$1
+  _target=$2
+  shift 2
+  mountpoint -q "$_target" || "$@"
+  if [ "$(findmnt -no SOURCE --mountpoint "$_target")" != "$_source" ]; then
+    findmnt --mountpoint "$_target" >&2 || true
+    echo "$_target is not a mount of $_source, not going on" >&2
+    exit 1
+  fi
+}
+
 # Unmounts and closes what the host scripts mount and open, as far as it is
 # there. So it also clears the way after a run that failed.
 close_installation() {
