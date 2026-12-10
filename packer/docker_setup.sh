@@ -14,7 +14,7 @@ set +x
 : "${ROOT_ENCRYPTED_PASSWORD:?set it in scripts/options}"
 set -x
 
-for script in scripts/chroot/*; do
+for script in scripts/chroot/*.sh; do
   "$script"
 done
 

@@ -11,7 +11,9 @@ set +x
 : "${ROOT_ENCRYPTED_PASSWORD:?set it in scripts/options}"
 set -x
 
-for script in scripts/host/*; do
+# Only the scripts: not what an editor left next to them, like a backup of
+# an earlier version
+for script in scripts/host/*.sh; do
   "$script"
 done
 
@@ -21,7 +23,7 @@ done
 trap 'rm -rf "$ROOT"/root/installation' EXIT
 rm -rf "$ROOT"/root/installation
 cp -r scripts "$ROOT"/root/installation
-for script in "$ROOT"/root/installation/chroot/*; do
+for script in "$ROOT"/root/installation/chroot/*.sh; do
   arch-chroot "$ROOT" "${script#"$ROOT"}"
 done
 rm -r "$ROOT"/root/installation
