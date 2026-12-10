@@ -145,11 +145,10 @@ would be opened with their password and its system started under Secure Boot,
 to ask for the real password. With a root that does not match, the image says
 so and goes to the emergency shell, so with Secure Boot on it powers off.
 
-A root restored from a backup onto a new installation has another
-`/etc/root-identity` than the images there. Boot it with Secure Boot off,
-`exit` the emergency shell, and build the images again with `mkinitcpio -P`.
-Whoever has the file can make a root that the images start, so it is not for
-sharing.
+A root restored from a backup has another `/etc/root-identity` than the
+images of a new installation. Build the images from the restored root before
+booting it, as in [Onto a new drive](#onto-a-new-drive). Whoever has the file
+can make a root that the images start, so it is not for sharing.
 
 # Recovery
 
@@ -242,6 +241,38 @@ with the drivers of the initramfs alone. Make the images again as in
 An `/etc/fstab` of an older genfstab has `subvolid=` next to `subvol=` in its
 lines. Remove it there: a subvolume made from a snapshot has another number,
 and a `/home` or `/var/log` replaced this way would not be mounted.
+
+## Onto a new drive
+
+With `scripts/options` as for an installation, run the scripts of
+`scripts/host` up to `21mksubvols.sh`. They leave the new file system mounted
+on `$BTRFSROOT`, with empty subvolumes. Put the backups in their place:
+```
+cd /mnt/btrfs
+btrfs subvolume delete root home var_log
+mkdir _btrbk_snap
+for name in root home var_log; do
+  btrfs send /media/remote_backup/_btrbk/$name/$name.<time> | btrfs receive _btrbk_snap
+  btrfs subvolume snapshot _btrbk_snap/$name.<time> $name
+done
+```
+Then run `scripts/host/22mountfs.sh` and go in with `arch-chroot /mnt/root`.
+The files that came from the backup name the old drive. Give them what these
+print for the new one:
+
+* `blkid -s UUID -o value /dev/mapper/crypt_root`: the UUID of the lines of
+  the btrfs in `/etc/fstab`. Remove `subvolid=` from them as well, see above.
+* `blkid -s UUID -o value /dev/nvme0n1p1`: the UUID of the line of `/boot`
+  in `/etc/fstab`.
+* `blkid -s PARTUUID -o value /dev/nvme0n1p2`: the PARTUUID of swap in
+  `/etc/crypttab`.
+* `cryptsetup luksUUID /dev/nvme0n1p3`: the UUID after `cryptdevice=` in the
+  files `/etc/kernel/cmdline-*`.
+
+Then make the ESP as in [The ESP](#the-esp), `loader.conf` included. The
+images are signed with the keys that came with the root. On the machine they
+were enrolled on, Secure Boot can be turned back on as it is. On another one
+enroll them as after an installation.
 
 # TODO
 
