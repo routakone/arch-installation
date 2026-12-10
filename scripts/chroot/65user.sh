@@ -77,7 +77,8 @@ systemctl enable rtkit-daemon.service
 as_user <<EOF
 set -eux
 cd dotfiles
-cp options.template options
+# Not over the options of a checkout that was there
+[ -e options ] || cp options.template options
 # Clones vimfiles into the checkout and sets up both. A failure here, like a
 # plugin that does not build, can be fixed on the installed system by running
 # updatedots again, and is no reason to leave the rest of the installation undone.
