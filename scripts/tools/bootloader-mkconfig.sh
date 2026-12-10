@@ -45,7 +45,13 @@ fi
 # line. One without a command line would have to stay unsigned: signed, it
 # would boot with any root= or rdinit=.
 mkdir -p /etc/kernel
-echo "$root_options $kernel_hardenings" > "$cmdline"
+new_cmdline="$root_options $kernel_hardenings"
+# The file is also where the command line is edited by hand, see README.md
+if [ -f "$cmdline" ] && [ "$(cat "$cmdline")" != "$new_cmdline" ]; then
+  echo "Replacing the command line of $cmdline, which was:" >&2
+  cat "$cmdline" >&2
+fi
+echo "$new_cmdline" > "$cmdline"
 
 # Without default_image and fallback_image the initramfs is only built into
 # the image and never left on the ESP by itself.
