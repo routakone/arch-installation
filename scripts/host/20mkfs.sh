@@ -5,5 +5,6 @@ curdir=$(cd "$(dirname "$0")" && pwd)
 . "$curdir"/../options
 
 # TODO should use raid1 instead?
-mkfs.btrfs -L root "$ROOTMAPPER"
+# -f: a run that failed later may have left a file system there
+mkfs.btrfs -f -L root "$ROOTMAPPER"
 mkfs.fat -F32 -n ESP "$EFI_PARTITION"
