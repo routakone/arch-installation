@@ -7,6 +7,12 @@ curdir=$(cd "$(dirname "$0")" && pwd)
 
 echo "$HOSTNAME" > /etc/hostname
 
+# A link to a zone that does not exist would leave the clock in UTC without
+# a word
+if ! [ -f /usr/share/zoneinfo/"$TIMEZONE" ]; then
+  echo "TIMEZONE of scripts/options: no $TIMEZONE in /usr/share/zoneinfo" >&2
+  exit 1
+fi
 ln -sf ../usr/share/zoneinfo/"$TIMEZONE" /etc/localtime
 
 sed -ri 's/#.*(en_US.UTF-8 UTF-8)/\1/' /etc/locale.gen
