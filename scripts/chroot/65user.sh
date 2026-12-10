@@ -28,6 +28,12 @@ set -x
 
 fpr=D47AF080A89B17BA083053B68DFE60B7327D52D6
 
+# myhome of the dotfiles depends on rustup, and on packages of the AUR that
+# build with cargo. Without rustup there to provide it, yay installs rust for
+# the builds, and then fails on the conflict of the two.
+# --ask 4: replaces the rust that a run that failed so has left
+pacman -S --noconfirm --ask 4 rustup
+
 # Runs the script given in the standard input as the user
 as_user() {
   script=$(mktemp)
