@@ -17,21 +17,32 @@ if [ "$(id -u)" != 0 ]; then
   exit 2
 fi
 
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
 failed=0
-# The line, then the command that tells whether it holds
+# The line, then the command that tells whether it holds. What the command
+# has to say when it fails is shown: it may be the command that did not work.
 check() {
   _line=$1
   shift
-  if "$@" > /dev/null 2>&1; then
+  if "$@" > "$tmp"/output 2>&1; then
     echo "ok    $_line"
   else
     echo "FAIL  $_line"
+    head -n 5 "$tmp"/output | sed 's/^/        /'
     failed=1
   fi
 }
-
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
+# Whether the string matches the shell pattern
+# shellcheck disable=SC2329
+matches() {
+  # shellcheck disable=SC2254
+  case $1 in
+    $2) return 0 ;;
+  esac
+  return 1
+}
 
 # The last byte of an EFI variable, after its four bytes of attributes
 efi_flag() {
@@ -56,7 +67,7 @@ echo "Boot:"
 # four bytes of attributes
 booted=$(tail -c +5 /sys/firmware/efi/efivars/StubImageIdentifier-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f 2> /dev/null | tr -d '\0' | tr '\134' /)
 check "booted from a unified kernel image of EFI/Linux: ${booted:-none}" \
-  expr "$booted" : '/EFI/Linux/arch-.*\.efi$'
+  matches "$booted" '/EFI/Linux/arch-*.efi'
 
 if [ "$(efi_flag SecureBoot)" != 1 ] && [ "$(efi_flag SetupMode)" = 1 ]; then
   echo "TODO  Secure Boot has no keys yet: enroll them, see Post setup of README.md"
@@ -145,7 +156,7 @@ for rule in devops nopasswduser; do
 done
 # With the file named visudo checks only what sudo does: the rules, and not
 # that the files have the mode it would give them
-check "the sudoers files are valid" visudo --check --quiet --file=/etc/sudoers
+check "the sudoers files are valid" visudo --check --file=/etc/sudoers
 nopass=$(passwd --status --all | awk '$2 == "NP" { print $1 }' | xargs)
 check "no account has an empty password${nopass:+: $nopass}" [ -z "$nopass" ]
 
