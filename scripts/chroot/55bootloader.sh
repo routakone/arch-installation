@@ -21,7 +21,8 @@ pacman -S --noconfirm mkinitcpio btrfs-progs
 # Cannot access console on emergency with systemd
 # microcode: the unified kernel image has no initrd lines to load it with
 # lockshell, rootidentity: of bootloader-mkconfig.sh, see there
-echo 'HOOKS=(base udev lockshell autodetect microcode modconf kms keyboard keymap consolefont block encrypt rootidentity filesystems fsck)' > /etc/mkinitcpio.conf.d/encrypted.conf
+# No consolefont: without a FONT in /etc/vconsole.conf the hook only warns
+echo 'HOOKS=(base udev lockshell autodetect microcode modconf kms keyboard keymap block encrypt rootidentity filesystems fsck)' > /etc/mkinitcpio.conf.d/encrypted.conf
 echo 'BINARIES=(btrfs)' >> /etc/mkinitcpio.conf.d/encrypted.conf
 # Loaded by the image itself, so that /boot can be mounted when the modules of
 # its kernel are not on the disk: under the known good image after an update
