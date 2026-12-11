@@ -26,7 +26,7 @@ locals {
       build_public_key = file(local.ssh_public_key_path)
     })
   }
-  data_source_command = local.common_data_source == "http" ? "ds=\"nocloud-net;seedfrom=http://{{.HTTPIP}}:{{.HTTPPort}}/\"" : "ds=\"nocloud\""
+  data_source_command = local.common_data_source == "http" ? "ds=nocloud;seedfrom=http://{{.HTTPIP}}:{{.HTTPPort}}/" : "ds=nocloud"
   vm_name             = "${local.vm_guest_os_family}-${local.vm_guest_os_name}-${local.vm_guest_os_version}-${var.build_version}"
   vm_guest_os_family  = "linux"
   vm_guest_os_name    = "arch"
@@ -64,14 +64,11 @@ source "qemu" "arch" {
   accelerator = "kvm"
 
   http_content = local.common_data_source == "http" ? local.data_source_content : null
+  # The medium starts with systemd-boot under UEFI: e opens the command line
+  # of its first entry, with the cursor at its start
   boot_command = [
-    "c<wait>",
-    "linux /arch/boot/x86_64/vmlinuz-linux archisobasedir=arch archisodevice=UUID=$${ARCHISO_UUID}",
+    "e<wait><end>",
     " ${local.data_source_command}",
-    "<enter><wait>",
-    "initrd /arch/boot/x86_64/initramfs-linux.img",
-    "<enter><wait>",
-    "boot",
     "<enter>"
   ]
   boot_wait              = "10s"
