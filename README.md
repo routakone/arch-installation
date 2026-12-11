@@ -91,10 +91,11 @@ first unmounts and closes what the earlier run left.
 
 * Check device passes fwupd security checks
 
-* Used `edac-util --vv` and see if EDAC registers modules in dmesg to verify ECC
-  is enabled.
-
-* Check ecc is enabled by grepping edac in dmesg
+* With ECC memory, check that it is in use: `ras-mc-ctl dimm --status` says
+  that the drivers are loaded, and `ras-mc-ctl dimm --error-count` lists the
+  modules. If `ras-mc-ctl dimm --print-labels` knows the mainboard, enable
+  `ras-mc-ctl.service` to have the errors name the slots. On other boards that
+  service fails.
 
 # Kernels
 
@@ -346,7 +347,6 @@ sbctl to look for option ROMs with, so there the keys are enrolled with
 sbctl enroll-keys --yes-this-might-brick-my-machine
 ```
 and the next `./qemu.sh` boots with Secure Boot on. Run the check again then.
-What it reports there is `ras-mc-ctl.service`: the machine has no EDAC.
 
 For faster chroot only script testing, use docker:
 ```

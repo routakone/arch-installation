@@ -76,7 +76,10 @@ systemctl enable sec-journal.service sec-journal-warn.service sec-audit.service
 # the notifications of what sec finds, for every user
 systemctl --global enable syswatch.service
 systemctl enable smartd.service auditd.service
-systemctl enable ras-mc-ctl.service rasdaemon.service
+# Not ras-mc-ctl.service: it names the memory slots as the mainboard has them
+# printed, from a list of boards that it comes with, and fails at every boot on
+# a board that is not there. rasdaemon logs the errors without the names.
+systemctl enable rasdaemon.service
 # The users see only their own processes, the proc group all of them
 systemctl enable proc-hidepid.service
 
