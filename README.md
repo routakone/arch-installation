@@ -159,6 +159,31 @@ images of a new installation. Build the images from the restored root before
 booting it, as in [Onto a new drive](#onto-a-new-drive). Whoever has the file
 can make a root that the images start, so it is not for sharing.
 
+# What the system is built from
+
+Nothing is pinned to a version: an installation takes what is newest that
+day. What there is to tell the real thing by depends on the source:
+
+* The packages of Arch have the signatures that pacman checks. `pacstrap -K`
+  gives the new system a keyring of its own.
+* Our repositories at GitHub: shlib, arch-setup, btrfs-setup,
+  network-hardening, dotfiles and vimfiles. The head of each has to be signed
+  with the key of `scripts/gpgpubkey`. An older commit has as good a
+  signature, so whoever serves the repositories can hand out any state that
+  one of them has been in. The installation lists the commits it took, and
+  `scripts/tools/check-installation.sh` shows the list again: see that each
+  is the last one of its repository.
+* The AUR has nothing to check a package against. From there come yay, which
+  is built first, and what our packages depend on: sec, rasdaemon,
+  vim-language-server, voikko-fi with the foma it is built with,
+  voikko-libreoffice and xaskpass. They are built as they are that day,
+  unseen, by an account that has root while it builds. Later `aurmatic` of
+  arch-setup shows what has changed before it updates one. Any other package
+  from outside the repositories of Arch stops the installation, see
+  `scripts/chroot/68sources.sh`.
+* `updatedots` of the dotfiles fetches the plugins of the editor, and their
+  builds download more. That runs as the user, without root.
+
 # Recovery
 
 Have these while the machine still works:
