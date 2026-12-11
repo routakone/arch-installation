@@ -163,4 +163,12 @@ check "the sudoers files are valid" visudo --check --file=/etc/sudoers
 nopass=$(passwd --status --all | awk '$2 == "NP" { print $1 }' | xargs)
 check "no account has an empty password${nopass:+: $nopass}" [ -z "$nopass" ]
 
+# Nothing to check here: the signature of an old commit is as good as that of
+# the last one, so it takes the one who made the commits to see that these
+# were the last ones
+if [ -r /opt/installation/sources ]; then
+  echo "Built from these commits. See that each was the last one of its repository:"
+  sed 's/^/      /' /opt/installation/sources
+fi
+
 exit "$failed"
