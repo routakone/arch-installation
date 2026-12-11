@@ -66,12 +66,13 @@ else
 fi
 
 # Signed is what the firmware is to start, and nothing else. A kernel that is
-# signed by itself boots with any initramfs and command line.
+# signed by itself boots with any initramfs and command line. Next to the boot
+# loader bootctl update keeps the one of before, as systemd-boot-fallbackx64.efi.
 others=''
 find "$FOLDER" -type f > "$tmp"/files
 while read -r file; do
   case $file in
-    "$FOLDER"/EFI/Linux/arch-*.efi | "$FOLDER"/EFI/systemd/systemd-bootx64.efi | "$FOLDER"/EFI/BOOT/BOOTX64.EFI)
+    "$FOLDER"/EFI/Linux/arch-*.efi | "$FOLDER"/EFI/systemd/systemd-boot*x64.efi | "$FOLDER"/EFI/BOOT/BOOTX64.EFI)
       check "$file is signed" is_signed "$file"
       ;;
     *)
