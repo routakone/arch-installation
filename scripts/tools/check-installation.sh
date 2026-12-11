@@ -157,6 +157,12 @@ check "AppArmor is on" aa-enabled --quiet
 check "the audit log is on" sh -c 'auditctl -s | grep -qx "enabled [12]"'
 check "the firewall drops what comes in unasked" \
   sh -c 'nft list chain inet filter input | grep -q "policy drop"'
+# Port 546: network-hardening lets the replies in, conntrack does not know them
+check "the firewall lets in no port but that of the DHCPv6 replies" \
+  sh -c 'rules=$(nft list chain inet filter input) && ! echo "$rules" | grep dport | grep -v "udp dport 546 "'
+# The mail and the graphs of the sensors are for this machine alone
+check "nothing listens to the network" \
+  sh -c 'sockets=$(ss -Hltn) && ! echo "$sockets" | awk "\$4 !~ /^(127\\.|\\[::1\\]:)/" | grep .'
 
 echo "Left by the installation:"
 check "no copy of the scripts and their options in /root/installation" [ ! -e /root/installation ]

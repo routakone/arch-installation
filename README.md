@@ -23,9 +23,10 @@ first unmounts and closes what the earlier run left.
 
 * Run `scripts/tools/check-installation.sh` as root. It tells whether the
   system that came up is what the installation is to leave: what it booted
-  from and what on the ESP is signed, the encryption and the mounts, the units
-  and what the installation was to remove. Run it again once the keys below
-  are enrolled, and after building the images by hand.
+  from and what on the ESP is signed, the encryption and the mounts, the units,
+  what is open to the network and what the installation was to remove. Run it
+  again once the keys below are enrolled, and after building the images by
+  hand.
 
 * Enroll the Secure Boot keys, with the firmware in setup mode. Take the first
   of these that works:
