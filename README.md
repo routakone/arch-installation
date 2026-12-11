@@ -186,6 +186,23 @@ day. What there is to tell the real thing by depends on the source:
 * `updatedots` of the dotfiles fetches the plugins of the editor, and their
   builds download more. That runs as the user, without root.
 
+# What the machine offers to the network
+
+Nothing. What listens does so on the loopback interface alone: postfix for the
+mail of the machine itself, lighttpd for the graphs of the sensors, and the
+resolver. sshd is installed, as a dependency, and not enabled.
+
+The firewall is the stock `/etc/nftables.conf` of Arch without its rule that
+lets ssh in, and with the rules of
+[network-hardening](https://github.com/routakone/network-hardening) after it.
+What comes in unasked is dropped, but for ICMP and the replies of DHCPv6. To
+open a port, add a rule to the input chain of `/etc/nftables.conf`: enabling a
+service is not enough. `scripts/tools/check-installation.sh` reports both a
+port that the firewall lets in and a service that listens to more than the
+loopback interface.
+
+Bluetooth is on where there is an adapter.
+
 # Recovery
 
 Have these while the machine still works:
