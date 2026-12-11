@@ -61,7 +61,7 @@ printf '5\ny\n' | gpg --command-fd 0 --batch --no-tty --edit-key $fpr trust
 # to remove
 [ -d dotfiles ] || git clone https://github.com/routakone/dotfiles.git
 cd dotfiles
-git verify-commit -v HEAD
+/opt/installation/verify-head
 cd pacman/myhome
 yay --build -i --answerclean=None --answerdiff=None --noconfirm .
 EOF

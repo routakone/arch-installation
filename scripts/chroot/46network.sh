@@ -28,7 +28,7 @@ set -eu
 rm -rf network-hardening
 git clone https://github.com/routakone/network-hardening.git
 cd network-hardening
-git verify-commit -v HEAD
+/opt/installation/verify-head
 yay --build -i --answerclean=None --answerdiff=None --noconfirm .
 EOF
 

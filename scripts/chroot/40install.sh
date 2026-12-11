@@ -38,6 +38,8 @@ allow_devops_sudo
 fpr=D47AF080A89B17BA083053B68DFE60B7327D52D6
 mkdir -p -m 755 /opt/installation
 install -m 644 "$curdir"/../gpgpubkey /opt/installation/gpgpubkey
+# For the build account and the user: they check the heads of our repositories
+install -m 755 "$curdir"/../verify-head.sh /opt/installation/verify-head
 
 sudo -iu devops sh <<EOF
 set -eu
@@ -56,7 +58,7 @@ printf '5\ny\n' | gpg --command-fd 0 --batch --no-tty --edit-key $fpr trust
 rm -rf shlib
 git clone https://github.com/routakone/shlib.git
 cd shlib
-git verify-commit -v HEAD
+/opt/installation/verify-head
 yay --build -i --answerclean=None --answerdiff=None --noconfirm .
 EOF
 
@@ -65,7 +67,7 @@ set -eu
 rm -rf arch-setup
 git clone https://github.com/routakone/arch-setup.git
 cd arch-setup
-git verify-commit -v HEAD
+/opt/installation/verify-head
 yay --build -i --answerclean=None --answerdiff=None --noconfirm .
 EOF
 systemctl enable sensord-rrd.service mylighttpd.service
@@ -89,7 +91,7 @@ set -eu
 rm -rf btrfs-setup
 git clone https://github.com/routakone/btrfs-setup.git
 cd btrfs-setup
-git verify-commit -v HEAD
+/opt/installation/verify-head
 makepkg --syncdeps --noconfirm --install
 EOF
 systemctl enable btrfs-balance@-.timer btrfs-scrub-resume@-.service btrfs-scrub@-.timer
