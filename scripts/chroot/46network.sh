@@ -41,6 +41,14 @@ systemctl enable systemd-resolved.service
 
 # enable the default firewall rules
 systemctl enable nftables.service
+# They let ssh in. Nothing here listens to it, and what is installed later is
+# not to be open before someone opens it.
+sed -i '/tcp dport ssh accept/d' /etc/nftables.conf
+if grep -n 'dport' /etc/nftables.conf; then
+  echo "The rules of /etc/nftables.conf open the ports above. They are not" >&2
+  echo "the ones this script knows: see what they let in, and change it." >&2
+  exit 1
+fi
 
 #inet_iface=$(ip addr show | awk '/inet.*brd/{print $NF; exit}')
 # Twice in the file, the define would keep the rules from loading
