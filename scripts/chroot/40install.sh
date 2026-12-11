@@ -83,7 +83,9 @@ systemctl enable rasdaemon.service
 # The users see only their own processes, the proc group all of them
 systemctl enable proc-hidepid.service
 
-ln -sf /usr/bin/nvim /usr/local/bin/vim
+# To nvim of the same directory, which is the one of arch-setup: it runs the
+# editor and its plugins without the network
+ln -sf nvim /usr/local/bin/vim
 systemctl enable apparmor.service
 
 # default 3 is annoying
