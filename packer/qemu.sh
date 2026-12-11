@@ -27,6 +27,7 @@ qemu-system-x86_64 \
         -name "${MACHINE_NAME}" \
         -drive file="${QEMU_IMG}",format=qcow2 \
         -net nic,model=virtio -net user,hostfwd=tcp::${SSH_PORT}-:22 \
+        -virtfs local,path="$curdir"/..,mount_tag=repo,security_model=none,readonly=on \
         -vga virtio \
         -machine q35,smm=on \
         -global driver=cfi.pflash01,property=secure,value=on \

@@ -305,6 +305,19 @@ rm OVMF_VARS.fd
 ./qemu.sh
 ```
 
+The machine has the checkout over 9p. In it, as root:
+```
+mount -t 9p -o trans=virtio,ro repo /mnt
+/mnt/scripts/tools/check-installation.sh
+```
+The firmware of a new `OVMF_VARS.fd` is in setup mode. QEMU has no TPM for
+sbctl to look for option ROMs with, so there the keys are enrolled with
+```
+sbctl enroll-keys --yes-this-might-brick-my-machine
+```
+and the next `./qemu.sh` boots with Secure Boot on. Run the check again then.
+What it reports there is `ras-mc-ctl.service`: the machine has no EDAC.
+
 For faster chroot only script testing, use docker:
 ```
 make dockerimage
