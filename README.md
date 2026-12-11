@@ -21,6 +21,12 @@ first unmounts and closes what the earlier run left.
 
 # Post setup
 
+* Run `scripts/tools/check-installation.sh` as root. It tells whether the
+  system that came up is what the installation is to leave: what it booted
+  from and what on the ESP is signed, the encryption and the mounts, the units
+  and what the installation was to remove. Run it again once the keys below
+  are enrolled, and after building the images by hand.
+
 * Enroll the Secure Boot keys, with the firmware in setup mode. Take the first
   of these that works:
   * `sbctl enroll-keys` enrolls your own keys only. sbctl refuses when the
@@ -84,8 +90,6 @@ first unmounts and closes what the earlier run left.
   is enabled.
 
 * Check ecc is enabled by grepping edac in dmesg
-
-* Use `bootctl` to verify secureboot status
 
 # Kernels
 
