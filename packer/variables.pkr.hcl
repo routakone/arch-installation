@@ -13,7 +13,7 @@ variable "root_disk_password" {
 # For secure boot see https://discuss.hashicorp.com/t/building-uefi-images-with-qemu-kvm/18061
 variable "efi_firmware_code" {
   type    = string
-  default = "/usr/share/edk2/x64/OVMF_CODE.4m.fd"
+  default = "/usr/share/edk2/x64/OVMF_CODE.secboot.4m.fd"
 }
 
 variable "efi_firmware_vars" {

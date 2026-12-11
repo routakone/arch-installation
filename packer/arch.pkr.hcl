@@ -79,6 +79,14 @@ source "qemu" "arch" {
   net_device     = "virtio-net"
   disk_interface = "virtio"
 
+  # The firmware with Secure Boot needs SMM, which only q35 has. sbctl takes
+  # a machine without the Secure Boot variables for one not booted with UEFI.
+  machine_type = "q35"
+  qemuargs = [
+    ["-machine", "q35,smm=on,accel=kvm"],
+    ["-global", "driver=cfi.pflash01,property=secure,value=on"],
+  ]
+
   efi_boot          = true
   efi_firmware_code = var.efi_firmware_code
   efi_firmware_vars = var.efi_firmware_vars

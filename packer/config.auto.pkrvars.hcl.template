@@ -1,2 +1,2 @@
-  efi_firmware_code = "/usr/share/edk2/x64/OVMF_CODE.4m.fd"
+  efi_firmware_code = "/usr/share/edk2/x64/OVMF_CODE.secboot.4m.fd"
   efi_firmware_vars = "/usr/share/edk2/x64/OVMF_VARS.4m.fd"
