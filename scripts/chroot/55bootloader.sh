@@ -21,6 +21,9 @@ pacman -S --noconfirm mkinitcpio btrfs-progs
 # Cannot access console on emergency with systemd
 # microcode: the unified kernel image has no initrd lines to load it with
 # lockshell, rootidentity: of bootloader-mkconfig.sh, see there
+# keymap: that of KEYMAP in /etc/vconsole.conf. Nothing sets one, so the
+# password of the disk is typed on the US layout, as on the installation
+# medium.
 # No consolefont: without a FONT in /etc/vconsole.conf the hook only warns
 echo 'HOOKS=(base udev lockshell autodetect microcode modconf kms keyboard keymap block encrypt rootidentity filesystems fsck)' > /etc/mkinitcpio.conf.d/encrypted.conf
 echo 'BINARIES=(btrfs)' >> /etc/mkinitcpio.conf.d/encrypted.conf

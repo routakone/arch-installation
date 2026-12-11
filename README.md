@@ -48,6 +48,11 @@ first unmounts and closes what the earlier run left.
   On many desktop boards clearing the CMOS removes the password, so it stops
   someone at the keyboard, not someone who opens the case.
 
+* The disk password is asked with the US keyboard layout, and so are the
+  passwords of the console: nothing sets a `KEYMAP` in `/etc/vconsole.conf`.
+  The desktop may have another layout. Change the disk password with the US
+  one on, or the new one may not be what the keys give at the next boot.
+
 * Make a copy of the LUKS header, and see to the rest of what
   [Recovery](#recovery) lists to have.
 
