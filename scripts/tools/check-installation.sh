@@ -17,6 +17,13 @@ if [ "$(id -u)" != 0 ]; then
   exit 2
 fi
 
+# A shell in the network jail of network-hardening has a network of its own,
+# with no firewall and nothing that listens. The checks are of the network of
+# the machine.
+if [ "$(readlink /proc/self/ns/net)" != "$(readlink /proc/1/ns/net)" ]; then
+  exec nsenter --net=/proc/1/ns/net -- sh "$0" "$@"
+fi
+
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
