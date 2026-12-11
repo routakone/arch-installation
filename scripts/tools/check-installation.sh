@@ -128,6 +128,9 @@ swaps=$(swapon --noheadings --show=NAME)
 check "swap is in use" [ -n "$swaps" ]
 for swap in $swaps; do
   check "swap $swap is encrypted" [ "$(lsblk -ndo TYPE "$swap")" = crypt ]
+  # The two keys of XTS together: AES-256, as the root has it
+  check "swap $swap has a key of 512 bits" \
+    sh -c 'cryptsetup status "$(lsblk -ndo NAME "$1")" | grep -q "keysize: *512 "' sh "$swap"
 done
 for dir in /home /var/log; do
   check "$dir is mounted nosuid and nodev" \

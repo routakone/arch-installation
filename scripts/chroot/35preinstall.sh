@@ -36,6 +36,7 @@ if [ -z "${NO_SETUP_HARDWARE:-}" ]; then
   swap_partuuid=$(partx -g -o UUID --nr 2 "$DISK")
   [ -n "$swap_partuuid" ]
   [ "$(partx -g -o NAME --nr 2 "$DISK")" = Swap ]
-  add_line /etc/crypttab "swap	PARTUUID=$swap_partuuid	/dev/urandom	swap,cipher=aes-xts-plain64:sha256,size=256"
+  # size: of the two keys of XTS together, so AES-256 as the root has it
+  add_line /etc/crypttab "swap	PARTUUID=$swap_partuuid	/dev/urandom	swap,cipher=aes-xts-plain64,size=512"
   add_line /etc/fstab "/dev/mapper/swap	swap	swap	defaults	0	0"
 fi
