@@ -170,11 +170,29 @@ check "no build account devops" sh -c '! getent passwd devops'
 for rule in devops nopasswduser; do
   check "no passwordless sudo in /etc/sudoers.d/$rule" [ ! -e /etc/sudoers.d/"$rule" ]
 done
+
+echo "Accounts:"
 # With the file named visudo checks only what sudo does: the rules, and not
 # that the files have the mode it would give them
 check "the sudoers files are valid" visudo --check --file=/etc/sudoers
 nopass=$(passwd --status --all | awk '$2 == "NP" { print $1 }' | xargs)
 check "no account has an empty password${nopass:+: $nopass}" [ -z "$nopass" ]
+roots=$(awk -F: '$3 == 0 && $1 != "root" { print $1 }' /etc/passwd | xargs)
+check "no account but root has the user id 0${roots:+: $roots}" [ -z "$roots" ]
+# HOME_MODE of /etc/login.defs: what one account keeps is not for the
+# programs of another to read
+open=$(awk -F: '$3 >= 1000 && $3 < 60000 { print $6 }' /etc/passwd |
+  while read -r home; do
+    if [ -d "$home" ]; then find "$home" -maxdepth 0 -perm /077; fi
+  done | xargs)
+check "the home of a user is closed to the others${open:+: $open}" [ -z "$open" ]
+# proc-hidepid.service of arch-setup. The proc group sees them all.
+check "an account sees only its own processes" \
+  sh -c 'findmnt -no OPTIONS /proc | grep -q "hidepid=invisible"'
+# smartd and the like write to root, and nobody reads the mailbox of root
+mailto=$(postalias -q root /etc/postfix/aliases 2> /dev/null || true)
+check "the mail to root goes to a user: ${mailto:-no alias}" \
+  sh -c '[ -n "$1" ] && uid=$(id -u "$1") && [ "$uid" -ge 1000 ]' sh "$mailto"
 
 # Nothing to check here: the signature of an old commit is as good as that of
 # the last one, so it takes the one who made the commits to see that these
