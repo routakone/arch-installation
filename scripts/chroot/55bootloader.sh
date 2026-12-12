@@ -11,6 +11,8 @@ pacman -S --noconfirm sbctl
 sbctl create-keys
 sbctl sign -s /usr/lib/systemd/boot/efi/systemd-bootx64.efi
 
+# The files of the ESP. The entry in the boot list of the firmware is made by
+# finish/75bootentry.sh.
 bootctl install
 systemctl enable systemd-boot-update.service
 

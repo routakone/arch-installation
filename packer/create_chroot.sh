@@ -39,6 +39,11 @@ done
 rm -r "$ROOT"/root/installation
 trap - EXIT
 
+# From the medium again: what cannot be done in the chroot
+for script in scripts/finish/*.sh; do
+  "$script"
+done
+
 umount -vR "$ROOT"
 
 #mkdir -m 700 "$ROOT"/.ssh

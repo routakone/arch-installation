@@ -11,6 +11,7 @@ Scripts for installing arch linux.
 
 * Run the scripts in order in `scripts/host` folder.
 * Then in `scripts/chroot` folder.
+* Then in `scripts/finish` folder, from the medium again.
 * Reboot.
 
 See `packer/create_chroot.sh` for an example.
