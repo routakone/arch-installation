@@ -78,10 +78,15 @@ cd dotfiles
 dot_files/bin/updatedots || echo "WARNING: updatedots failed, run it again after the installation" >&2
 EOF
 
+# The user is the administrator of the machine: anything as anyone, with the
+# password of the account
 cat > /etc/sudoers.d/10sudoers <<EOF
 User_Alias SUDOERS = $NORMAL_USER
 SUDOERS ALL=(ALL:ALL) ALL
 EOF
+# The mode that sudo has for its files
+chmod 440 /etc/sudoers.d/10sudoers
+visudo --check --file=/etc/sudoers
 
 # What smartd and the like have to tell is written to root. To the user, who
 # is the one to do something about it, and whose status line of tmux shows
