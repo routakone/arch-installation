@@ -18,7 +18,6 @@ ROOTMAPPER=/dev/mapper/crypt_root
 #CRYPT_PASSWORD=
 NORMAL_USER=bob
 NORMAL_USER_REAL_NAME=Bob
-ADMIN_USER=alice
 # Required. Create with `mkpasswd -m yescrypt` and keep the single quotes.
 USER_ENCRYPTED_PASSWORD=''
 ROOT_ENCRYPTED_PASSWORD=''

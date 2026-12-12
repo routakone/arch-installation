@@ -3,12 +3,6 @@ set -eux
 
 curdir=$(cd "$(dirname "$0")" && pwd)
 . "$curdir"/../options
-# The password of the admin account is locked below, and with one name for
-# both that would be the password of the user
-if [ "$NORMAL_USER" = "$ADMIN_USER" ]; then
-  echo "NORMAL_USER and ADMIN_USER of scripts/options are to be two accounts" >&2
-  exit 1
-fi
 # Without xtrace wherever a password hash is expanded: they are not for the
 # log of the installation
 set +x
@@ -89,13 +83,9 @@ User_Alias SUDOERS = $NORMAL_USER
 SUDOERS ALL=(ALL:ALL) ALL
 EOF
 
-
-getent passwd "$ADMIN_USER" > /dev/null ||
-  useradd --create-home --user-group --comment "$ADMIN_USER" --shell /usr/bin/zsh "$ADMIN_USER"
-gpasswd -a "$ADMIN_USER" users
-# Use sudo
-passwd -l "$ADMIN_USER"
-
-# Receive sensitive mail to a protected account
-sed -ri "s/^#?root:.*/root: $ADMIN_USER/g" /etc/postfix/aliases
+# What smartd and the like have to tell is written to root. To the user, who
+# is the one to do something about it, and whose status line of tmux shows
+# that there is mail.
+sed -ri "s/^#?root:.*/root: $NORMAL_USER/" /etc/postfix/aliases
+grep -qx "root: $NORMAL_USER" /etc/postfix/aliases
 postalias /etc/postfix/aliases
