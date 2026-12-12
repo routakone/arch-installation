@@ -376,6 +376,7 @@ installation.
 * packer
 * qemu
 * libvirt
+* docker, for the test of the chroot scripts alone
 
 # Testing
 
@@ -406,10 +407,12 @@ sbctl enroll-keys --yes-this-might-brick-my-machine
 ```
 and the next `./qemu.sh` boots with Secure Boot on. Run the check again then.
 
-For faster chroot only script testing, use docker:
+For faster chroot only script testing, use docker. It needs `scripts/options`
+and the `ssh_key` of above too:
 ```
 make dockerimage
 ```
+The image is `arch-test-image`. It has no kernel and no boot loader.
 
 # Debug
 
