@@ -203,6 +203,33 @@ loopback interface.
 
 Bluetooth is on where there is an adapter.
 
+# Accounts
+
+`NORMAL_USER` of `scripts/options` is the administrator of the machine: sudo
+lets the account run anything as anyone, with its own password. It is in the
+`proc` group, which sees the processes of every account. From the others
+`proc-hidepid.service` of arch-setup hides all but their own. As a member of
+`users` it runs `hidepid` of arch-setup and `nj` and `an` of network-hardening
+without a password. The mail to root, like what smartd has to tell, goes to
+this account.
+
+root has a password of its own, for the console, `su` and the rescue shell.
+polkit asks for it too, when a program of the desktop wants to do something as
+the administrator: the `wheel` group, whose members it would ask for their
+own, is empty. It is no stronger a lock than the password of the user, which
+gives root with sudo.
+
+A home is closed to the other accounts. So what is to be kept from the
+programs that the user runs, like a diary, can have an account of its own:
+```
+useradd --create-home --user-group --shell /usr/bin/zsh NAME
+passwd -l NAME
+```
+It has no password to log in with, and is used with `sudo -iu NAME`, or
+`sux NAME` of arch-setup for a program with a window. sudo remembers the
+password for five minutes in the terminal that it was typed in, and for that
+time a program started there gets in as well.
+
 # Recovery
 
 Have these while the machine still works:
