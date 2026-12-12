@@ -1,6 +1,10 @@
 #!/bin/sh
 set -eux
 
+# docker exec, which packer runs this with, has no umask: what the scripts
+# write would be writable by all, and sudo takes no rules from such a file
+umask 022
+
 cd /root
 export NO_SETUP_HARDWARE=1
 export BATCH=1
