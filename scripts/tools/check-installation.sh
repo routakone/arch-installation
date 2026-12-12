@@ -76,6 +76,18 @@ booted=$(tail -c +5 /sys/firmware/efi/efivars/StubImageIdentifier-4a67b082-0a4c-
 check "booted from a unified kernel image of EFI/Linux: ${booted:-none}" \
   matches "$booted" '/EFI/Linux/arch-*.efi'
 
+# The entry that bootctl install makes. Without it the firmware finds the boot
+# loader only as EFI/BOOT/BOOTX64.EFI, after whatever else is in its list. An
+# update of the firmware or its settings put back to the defaults can empty
+# the list, and a drive moved to another machine is not in the list of that
+# one.
+esp=$(findmnt -no PARTUUID "$FOLDER" 2> /dev/null || true)
+if [ -n "$esp" ] && efibootmgr 2> /dev/null | grep -i "$esp" | grep -qi 'systemd-bootx64\.efi'; then
+  echo "ok    the firmware has the boot loader of the ESP in its list"
+else
+  echo "TODO  the firmware does not have the boot loader of the ESP in its list: bootctl install"
+fi
+
 if [ "$(efi_flag SecureBoot)" != 1 ] && [ "$(efi_flag SetupMode)" = 1 ]; then
   echo "TODO  Secure Boot has no keys yet: enroll them, see Post setup of README.md"
 else
