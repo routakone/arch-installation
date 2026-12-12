@@ -281,6 +281,16 @@ The loop copies the kernels to where the images are built from, as installing
 a kernel package does. While the copies there are those of the installed
 packages, `mkinitcpio -P` alone builds the images again.
 
+In the chroot `bootctl` leaves the boot list of the firmware as it is. A new
+drive is not in the list, and is started only as `EFI/BOOT/BOOTX64.EFI`. After
+`exit`, with the system still mounted, write the entry from the medium:
+```
+bootctl --root=/mnt --variables=yes install
+```
+In the running system `bootctl install` writes it. Run that as well when
+`scripts/tools/check-installation.sh` tells that the entry is missing, like
+after an update of the firmware that emptied the list.
+
 When the file system of the ESP is beyond `fsck.fat`, make a new one first:
 ```
 mkfs.fat -F32 -n ESP /dev/nvme0n1p1
@@ -350,10 +360,11 @@ print for the new one:
 * `cryptsetup luksUUID /dev/nvme0n1p3`: the UUID after `cryptdevice=` in the
   files `/etc/kernel/cmdline-*`.
 
-Then make the ESP as in [The ESP](#the-esp), `loader.conf` included. The
-images are signed with the keys that came with the root. On the machine they
-were enrolled on, Secure Boot can be turned back on as it is. On another one
-enroll them as after an installation.
+Then make the ESP as in [The ESP](#the-esp), `loader.conf` included, with
+`--root=/mnt/root` for the entry of the firmware. The images are signed with
+the keys that came with the root. On the machine they were enrolled on, Secure
+Boot can be turned back on as it is. On another one enroll them as after an
+installation.
 
 # TODO
 
